@@ -1,0 +1,37 @@
+[package]
+name = "regru-mcp"
+description = "MCP server and CLI for REG.RU CloudVPS and REG.API v2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.7", features = ["derive", "env"] }
+dirs = "7.0.0"
+mcp-kit = { git = "https://git.sourcecraft.dev/filipov-dev/mcp-kit.git", tag = "v0.3.2" }
+regru-api = { version = "0.1.0", path = "../regru-api" }
+regru-mcp-core = { version = "0.1.0", path = "../regru-mcp-core" }
+rmcp = { version = "3.12.1", default-features = false, features = ["server", "transport-io"] }
+rpassword = "7.5.4"
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "io-std", "io-util", "process"] }
+toml = "1.2.0"
+toml_edit = "0.25.18"
+tracing.workspace = true
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["env-filter", "fmt", "std"] }
+
+[dev-dependencies]
+rmcp = { version = "3.12.1", default-features = false, features = ["client", "server"] }
+tempfile = "3.27.0"
+wiremock = "0.6.5"
+
+[[bin]]
+name = "regru-mcp"
+path = "src/main.rs"
+
+[lints]
+workspace = true

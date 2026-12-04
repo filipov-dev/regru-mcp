@@ -1,0 +1,470 @@
+{
+  "toolsets": [
+    {
+      "slug": "cloudvps_compute",
+      "description": "CloudVPS virtual servers (reglets), actions and async job statuses"
+    },
+    {
+      "slug": "cloudvps_network",
+      "description": "CloudVPS additional IPv4/IPv6 addresses, PTR records and private VPC networks"
+    },
+    {
+      "slug": "cloudvps_ssh",
+      "description": "CloudVPS account SSH public keys"
+    },
+    {
+      "slug": "cloudvps_images",
+      "description": "CloudVPS OS/application images, backups and snapshots"
+    },
+    {
+      "slug": "cloudvps_billing",
+      "description": "CloudVPS tariff plans, pricing and CloudVPS balance breakdown"
+    },
+    {
+      "slug": "regru_account",
+      "description": "Main REG.RU cabinet balance and statistics (REG.API v2)"
+    },
+    {
+      "slug": "regru_services",
+      "description": "Main REG.RU cabinet services and auto-renewal settings (REG.API v2)"
+    },
+    {
+      "slug": "regru_domains",
+      "description": "Main REG.RU domain checks, prices and NS management (REG.API v2)"
+    },
+    {
+      "slug": "regru_dns",
+      "description": "Main REG.RU DNS zone resource records (REG.API v2)"
+    },
+    {
+      "slug": "regru_billing",
+      "description": "Main REG.RU cabinet invoices and unpaid bills (REG.API v2)"
+    }
+  ],
+  "operations": [
+    {
+      "func": "cloudvps.get_action",
+      "tool": "cloudvps_get_action",
+      "toolset": "cloudvps_compute",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get status of an asynchronous CloudVPS operation by action_id."
+    },
+    {
+      "func": "cloudvps.list_plans",
+      "tool": "cloudvps_list_plans",
+      "toolset": "cloudvps_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "List CloudVPS tariff plans (v2) with pagination and hardware filters."
+    },
+    {
+      "func": "cloudvps.list_prices",
+      "tool": "cloudvps_list_prices",
+      "toolset": "cloudvps_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get REG.RU CloudVPS price list."
+    },
+    {
+      "func": "cloudvps.get_balance_data",
+      "tool": "cloudvps_get_balance_data",
+      "toolset": "cloudvps_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get CloudVPS balance, bonus balance, spending forecast and per-server breakdown (CloudVPS contour only)."
+    },
+    {
+      "func": "cloudvps.list_images",
+      "tool": "cloudvps_list_images",
+      "toolset": "cloudvps_images",
+      "access": "read",
+      "confirm": false,
+      "summary": "List CloudVPS OS, application, backup and snapshot images (v2)."
+    },
+    {
+      "func": "cloudvps.convert_backup_to_snapshot",
+      "tool": "cloudvps_convert_backup_to_snapshot",
+      "toolset": "cloudvps_images",
+      "access": "write",
+      "confirm": false,
+      "summary": "Convert a CloudVPS backup image into a snapshot."
+    },
+    {
+      "func": "cloudvps.list_ssh_keys",
+      "tool": "cloudvps_list_ssh_keys",
+      "toolset": "cloudvps_ssh",
+      "access": "read",
+      "confirm": false,
+      "summary": "List all SSH public keys in the CloudVPS account."
+    },
+    {
+      "func": "cloudvps.create_ssh_key",
+      "tool": "cloudvps_create_ssh_key",
+      "toolset": "cloudvps_ssh",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add a new SSH public key to the CloudVPS account."
+    },
+    {
+      "func": "cloudvps.rename_ssh_key",
+      "tool": "cloudvps_rename_ssh_key",
+      "toolset": "cloudvps_ssh",
+      "access": "write",
+      "confirm": false,
+      "summary": "Rename a CloudVPS SSH key by ID or fingerprint."
+    },
+    {
+      "func": "cloudvps.delete_ssh_key",
+      "tool": "cloudvps_delete_ssh_key",
+      "toolset": "cloudvps_ssh",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Permanently delete an SSH key from CloudVPS."
+    },
+    {
+      "func": "cloudvps.get_ip",
+      "tool": "cloudvps_get_ip",
+      "toolset": "cloudvps_network",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get CloudVPS additional IP details and PTR record."
+    },
+    {
+      "func": "cloudvps.update_ptr",
+      "tool": "cloudvps_update_ptr",
+      "toolset": "cloudvps_network",
+      "access": "write",
+      "confirm": false,
+      "summary": "Update reverse DNS (PTR) record for a CloudVPS IP address."
+    },
+    {
+      "func": "cloudvps.delete_ip",
+      "tool": "cloudvps_delete_ip",
+      "toolset": "cloudvps_network",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Delete an additional IP address from a CloudVPS server."
+    },
+    {
+      "func": "cloudvps.list_reglets",
+      "tool": "cloudvps_list_reglets",
+      "toolset": "cloudvps_compute",
+      "access": "read",
+      "confirm": false,
+      "summary": "List all CloudVPS virtual servers (reglets) in the account."
+    },
+    {
+      "func": "cloudvps.create_reglet",
+      "tool": "cloudvps_create_reglet",
+      "toolset": "cloudvps_compute",
+      "access": "write",
+      "confirm": false,
+      "summary": "Create a new CloudVPS virtual server from an OS image or snapshot."
+    },
+    {
+      "func": "cloudvps.get_reglet",
+      "tool": "cloudvps_get_reglet",
+      "toolset": "cloudvps_compute",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get detailed information about a CloudVPS virtual server."
+    },
+    {
+      "func": "cloudvps.rename_reglet",
+      "tool": "cloudvps_rename_reglet",
+      "toolset": "cloudvps_compute",
+      "access": "write",
+      "confirm": false,
+      "summary": "Rename a CloudVPS virtual server."
+    },
+    {
+      "func": "cloudvps.delete_reglet",
+      "tool": "cloudvps_delete_reglet",
+      "toolset": "cloudvps_compute",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Permanently delete a CloudVPS virtual server."
+    },
+    {
+      "func": "cloudvps.reglet_action",
+      "tool": "cloudvps_reglet_action",
+      "toolset": "cloudvps_compute",
+      "access": "write",
+      "confirm": false,
+      "summary": "Run a non-destructive CloudVPS server action: reboot, start, stop, resize, clone, backups, snapshot."
+    },
+    {
+      "func": "cloudvps.reglet_destructive_action",
+      "tool": "cloudvps_reglet_destructive_action",
+      "toolset": "cloudvps_compute",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Run a destructive CloudVPS server action (rebuild OS, restore backup, or reset root password)."
+    },
+    {
+      "func": "cloudvps.list_snapshots",
+      "tool": "cloudvps_list_snapshots",
+      "toolset": "cloudvps_images",
+      "access": "read",
+      "confirm": false,
+      "summary": "List all CloudVPS snapshots in the account."
+    },
+    {
+      "func": "cloudvps.delete_snapshot",
+      "tool": "cloudvps_delete_snapshot",
+      "toolset": "cloudvps_images",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Permanently delete a CloudVPS snapshot."
+    },
+    {
+      "func": "cloudvps.list_ips",
+      "tool": "cloudvps_list_ips",
+      "toolset": "cloudvps_network",
+      "access": "read",
+      "confirm": false,
+      "summary": "List CloudVPS additional IP addresses, optionally filtered by server ID."
+    },
+    {
+      "func": "cloudvps.create_ip",
+      "tool": "cloudvps_create_ip",
+      "toolset": "cloudvps_network",
+      "access": "write",
+      "confirm": false,
+      "summary": "Order additional IPv4/IPv6 addresses for a CloudVPS server."
+    },
+    {
+      "func": "cloudvps.list_vpcs",
+      "tool": "cloudvps_list_vpcs",
+      "toolset": "cloudvps_network",
+      "access": "read",
+      "confirm": false,
+      "summary": "List all CloudVPS private networks (VPCs)."
+    },
+    {
+      "func": "cloudvps.create_vpc",
+      "tool": "cloudvps_create_vpc",
+      "toolset": "cloudvps_network",
+      "access": "write",
+      "confirm": false,
+      "summary": "Create a new CloudVPS private network (VPC)."
+    },
+    {
+      "func": "cloudvps.get_vpc",
+      "tool": "cloudvps_get_vpc",
+      "toolset": "cloudvps_network",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get details of a CloudVPS private network (VPC)."
+    },
+    {
+      "func": "cloudvps.rename_vpc",
+      "tool": "cloudvps_rename_vpc",
+      "toolset": "cloudvps_network",
+      "access": "write",
+      "confirm": false,
+      "summary": "Rename a CloudVPS private network (VPC)."
+    },
+    {
+      "func": "cloudvps.delete_vpc",
+      "tool": "cloudvps_delete_vpc",
+      "toolset": "cloudvps_network",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Delete a CloudVPS private network (VPC)."
+    },
+    {
+      "func": "cloudvps.list_vpc_members",
+      "tool": "cloudvps_list_vpc_members",
+      "toolset": "cloudvps_network",
+      "access": "read",
+      "confirm": false,
+      "summary": "List server IDs attached to a CloudVPS VPC."
+    },
+    {
+      "func": "cloudvps.attach_vpc_member",
+      "tool": "cloudvps_attach_vpc_member",
+      "toolset": "cloudvps_network",
+      "access": "write",
+      "confirm": false,
+      "summary": "Attach a CloudVPS server to a private network (VPC)."
+    },
+    {
+      "func": "cloudvps.detach_vpc_member",
+      "tool": "cloudvps_detach_vpc_member",
+      "toolset": "cloudvps_network",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Detach a CloudVPS server from a private network (VPC)."
+    },
+    {
+      "func": "regru2.user_get_balance",
+      "tool": "regru_user_get_balance",
+      "toolset": "regru_account",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get main REG.RU cabinet balance via REG.API v2 (separate from CloudVPS balance)."
+    },
+    {
+      "func": "regru2.user_get_statistics",
+      "tool": "regru_user_get_statistics",
+      "toolset": "regru_account",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get main REG.RU account summary statistics (domains and services counts)."
+    },
+    {
+      "func": "regru2.service_get_list",
+      "tool": "regru_service_get_list",
+      "toolset": "regru_services",
+      "access": "read",
+      "confirm": false,
+      "summary": "List services (domains, hosting, SSL, etc.) in the main REG.RU cabinet."
+    },
+    {
+      "func": "regru2.service_get_info",
+      "tool": "regru_service_get_info",
+      "toolset": "regru_services",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get detailed info about a REG.RU service by service_id or dname."
+    },
+    {
+      "func": "regru2.service_set_autorenew_flag",
+      "tool": "regru_service_set_autorenew_flag",
+      "toolset": "regru_services",
+      "access": "write",
+      "confirm": false,
+      "summary": "Enable or disable auto-renewal for a REG.RU service or domain (requires Touch ID)."
+    },
+    {
+      "func": "regru2.domain_get_prices",
+      "tool": "regru_domain_get_prices",
+      "toolset": "regru_domains",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get REG.RU domain registration, renewal and transfer prices."
+    },
+    {
+      "func": "regru2.domain_check",
+      "tool": "regru_domain_check",
+      "toolset": "regru_domains",
+      "access": "read",
+      "confirm": false,
+      "summary": "Check availability of a domain name for registration."
+    },
+    {
+      "func": "regru2.domain_get_nss",
+      "tool": "regru_domain_get_nss",
+      "toolset": "regru_domains",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get current authoritative name servers (NS) for a domain."
+    },
+    {
+      "func": "regru2.domain_update_nss",
+      "tool": "regru_domain_update_nss",
+      "toolset": "regru_domains",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Update authoritative name servers (NS) for a domain (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.zone_get_resource_records",
+      "tool": "regru_zone_get_resource_records",
+      "toolset": "regru_dns",
+      "access": "read",
+      "confirm": false,
+      "summary": "List all DNS resource records for a domain zone at REG.RU."
+    },
+    {
+      "func": "regru2.zone_add_alias",
+      "tool": "regru_zone_add_alias",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add an A (IPv4) DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_aaaa",
+      "tool": "regru_zone_add_aaaa",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add an AAAA (IPv6) DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_cname",
+      "tool": "regru_zone_add_cname",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add a CNAME DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_mx",
+      "tool": "regru_zone_add_mx",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add an MX DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_txt",
+      "tool": "regru_zone_add_txt",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add a TXT DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_srv",
+      "tool": "regru_zone_add_srv",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add an SRV DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_add_caa",
+      "tool": "regru_zone_add_caa",
+      "toolset": "regru_dns",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add a CAA DNS record to a domain zone (requires Touch ID)."
+    },
+    {
+      "func": "regru2.zone_remove_record",
+      "tool": "regru_zone_remove_record",
+      "toolset": "regru_dns",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Remove a DNS resource record from a domain zone (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.zone_clear",
+      "tool": "regru_zone_clear",
+      "toolset": "regru_dns",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Delete ALL custom DNS records from a domain zone (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.bill_get_for_period",
+      "tool": "regru_bill_get_for_period",
+      "toolset": "regru_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "List main REG.RU cabinet invoices for a date period."
+    },
+    {
+      "func": "regru2.bill_get_not_payed",
+      "tool": "regru_bill_get_not_payed",
+      "toolset": "regru_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "List unpaid invoices in the main REG.RU cabinet."
+    }
+  ]
+}

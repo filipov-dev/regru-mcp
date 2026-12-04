@@ -1,0 +1,1944 @@
+openapi: 3.0.3
+
+info:
+  title: CloudVPS Reg.ru API
+  description: |
+    REST API для управления облачными серверами Рег.облако (CloudVPS).
+
+    Позволяет автоматизировать управление виртуальными серверами, снэпшотами,
+    SSH-ключами, IP-адресами, приватными сетями и получать биллинговую информацию.
+
+    ## Аутентификация
+    Все запросы требуют передачи Bearer-токена в HTTP-заголовке:
+    ```
+    Authorization: Bearer <ваш_токен>
+    ```
+    Токен можно получить в панели управления на вкладке «Настройки».
+
+    ## Асинхронные операции
+    Ряд операций выполняется асинхронно. В ответе возвращается объект `action`
+    с уникальным `id`. Статус задания можно проверить через `GET /v1/actions/{action_id}`.
+
+    | Статус       | Описание                         |
+    |---|---|
+    | `new`        | Поставлено в очередь             |
+    | `in-progress`| Выполняется                      |
+    | `completed`  | Успешно завершено                 |
+    | `errored`    | Завершено с ошибкой              |
+
+  version: "2021.01.14"
+  contact:
+    url: https://developers.cloudvps.reg.ru
+
+servers:
+  - url: https://api.cloudvps.reg.ru
+    description: Основной сервер API
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Actions
+    description: Очередь заданий — проверка статуса асинхронных операций
+  - name: Plans
+    description: Тарифные планы (v2)
+  - name: Billing
+    description: Биллинговая информация — цены и баланс
+  - name: Images
+    description: Образы операционных систем, приложений и бэкапов (v2)
+  - name: SSH Keys
+    description: Управление SSH-ключами
+  - name: PTR Records
+    description: PTR-записи для IP-адресов
+  - name: Reglets
+    description: Виртуальные серверы — CRUD и действия
+  - name: Snapshots
+    description: Снэпшоты виртуальных серверов
+  - name: IP Addresses
+    description: Дополнительные IP-адреса
+  - name: VPCs
+    description: Приватные сети
+
+paths:
+
+  # ─── ACTIONS ──────────────────────────────────────────────────────────────
+
+  /v1/actions/{action_id}:
+    get:
+      tags: [Actions]
+      summary: Получить статус задания
+      description: Возвращает информацию о состоянии асинхронного задания по его идентификатору.
+      operationId: getAction
+      parameters:
+        - name: action_id
+          in: path
+          required: true
+          description: Уникальный идентификатор задания
+          schema:
+            type: integer
+            example: 120639
+      responses:
+        "200":
+          description: Информация о задании
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+              example:
+                action:
+                  completed_at: "2018-07-12 01:31:44"
+                  created_at: "2019-03-04 18:11:01"
+                  id: 119123
+                  region_slug: msk1
+                  resource_id: 6867
+                  resource_type: reglet
+                  started_at: "2018-07-12 01:31:44"
+                  status: in-progress
+                  type: reboot
+
+  # ─── PLANS ────────────────────────────────────────────────────────────────
+
+  /v2/plans:
+    get:
+      tags: [Plans]
+      summary: Список тарифных планов
+      description: |
+        Возвращает список доступных тарифных планов с пагинацией.
+        Пагинация обязательна — полный набор данных может содержать тысячи элементов.
+      operationId: listPlans
+      parameters:
+        - name: region
+          in: query
+          required: true
+          description: Регион размещения
+          schema:
+            type: string
+            enum: [msk1, openstack-msk1, openstack-spb1, openstack-sam1]
+            example: openstack-msk1
+        - name: page
+          in: query
+          required: true
+          description: Номер страницы (минимум 1)
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+        - name: items_per_page
+          in: query
+          required: true
+          description: Количество элементов на странице (1–100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            example: 10
+        - name: plan_line
+          in: query
+          required: false
+          description: Линейка тарифных планов
+          schema:
+            type: string
+            enum: [base, hp, highcpu, ddc, gpu-hp]
+        - name: disk
+          in: query
+          required: false
+          description: Объём диска, ГБ
+          schema:
+            type: integer
+        - name: memory
+          in: query
+          required: false
+          description: Количество памяти, ГБ
+          schema:
+            type: integer
+        - name: vcpus
+          in: query
+          required: false
+          description: Количество vCPU
+          schema:
+            type: integer
+        - name: unit
+          in: query
+          required: false
+          description: Тип тарификации
+          schema:
+            type: string
+            enum: [hour]
+      responses:
+        "200":
+          description: Список тарифных планов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  metadata:
+                    $ref: '#/components/schemas/PaginationMetadata'
+                  plans:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Plan'
+              example:
+                metadata:
+                  pages:
+                    current: 1
+                    items_per_page: 10
+                    total: 5
+                  total: 10
+                plans:
+                  - disk: 10
+                    id: 10451
+                    memory: 1024
+                    name: HP C1-M1-D10
+                    plan_line: hp
+                    price_per_hour: "0.71"
+                    price_per_month: 480
+                    slug: c1-m1-d10-hp
+                    unit: hour
+                    vcpus: 1
+                    videocards: 0
+
+  # ─── BILLING ──────────────────────────────────────────────────────────────
+
+  /v1/prices:
+    get:
+      tags: [Billing]
+      summary: Список цен на ресурсы
+      description: Возвращает актуальный прайс-лист на все тарифы и типы ресурсов.
+      operationId: listPrices
+      responses:
+        "200":
+          description: Прайс-лист
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  prices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Price'
+              example:
+                prices:
+                  - plan: cloud-2-1018
+                    price: "0.71"
+                    price_month: 480
+                    type: reglet
+                    unit: hour
+                  - plan: snapshot
+                    price: "0.0"
+                    price_month: 3
+                    type: snapshot
+                    unit: hour
+                  - plan: ipv4
+                    price: "0.15"
+                    price_month: 99
+                    type: ip
+                    unit: hour
+
+  /v1/balance_data:
+    get:
+      tags: [Billing]
+      summary: Баланс и детализация расходов
+      description: Возвращает текущий баланс, бонусный баланс, прогноз расходов и детализацию по ресурсам.
+      operationId: getBalanceData
+      responses:
+        "200":
+          description: Биллинговая информация
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance_data:
+                    $ref: '#/components/schemas/BalanceData'
+              example:
+                balance_data:
+                  balance: 2154.55
+                  bonus_balance: 41736.72
+                  days_left: 424
+                  hourly_cost: 4.31128
+                  hours_left: 10180
+                  monthly_cost: 2896.83
+                  detalization:
+                    - name: Filipino Bird
+                      plan: cloud-3
+                      price: "1.30952"
+                      price_month: "880.00"
+                      resource_id: 321
+                      state: active
+                      type: reglet
+                      linked:
+                        - plan: cloud-3
+                          price: "0.26190"
+                          price_month: "176.00"
+                          resource_id: 123
+                          type: backup
+
+  # ─── IMAGES ───────────────────────────────────────────────────────────────
+
+  /v2/images:
+    get:
+      tags: [Images]
+      summary: Список образов
+      description: |
+        Возвращает список образов (ОС, приложений, бэкапов, снэпшотов) с пагинацией.
+        Пагинация обязательна.
+      operationId: listImages
+      parameters:
+        - name: region
+          in: query
+          required: true
+          description: Регион
+          schema:
+            type: string
+            enum: [msk1, openstack-msk1, openstack-spb1, openstack-sam1]
+            example: openstack-msk1
+        - name: page
+          in: query
+          required: true
+          description: Номер страницы (минимум 1)
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+        - name: items_per_page
+          in: query
+          required: true
+          description: Количество элементов на странице (1–100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            example: 10
+        - name: type
+          in: query
+          required: false
+          description: Тип образа
+          schema:
+            type: string
+            enum: [application, backup, distribution, restore, snapshot]
+      responses:
+        "200":
+          description: Список образов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  images:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Image'
+                  metadata:
+                    $ref: '#/components/schemas/PaginationMetadata'
+              example:
+                images:
+                  - created_at: "2023-09-15 12:19:21"
+                    distribution: ubuntu-20.04
+                    id: 1058359
+                    isp_license_size: null
+                    min_disk_size: "0.00"
+                    name: Node.js
+                    private: false
+                    region_slug: openstack-msk1
+                    size_gigabytes: "1.30"
+                    slug: ubuntu-20-04-amd64-nodejs-18
+                    type: application
+                metadata:
+                  pages:
+                    current: 1
+                    items_per_page: 10
+                    total: 1
+                  total: 10
+
+  /v1/images/{image_id}/actions:
+    post:
+      tags: [Images]
+      summary: Конвертировать бэкап в снэпшот
+      description: |
+        Конвертирует бэкап в снэпшот. **Внимание:** на текущий момент операция не реализована.
+      operationId: convertBackupToSnapshot
+      parameters:
+        - name: image_id
+          in: path
+          required: true
+          description: Идентификатор бэкапа
+          schema:
+            type: integer
+            example: 19922
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, name]
+              properties:
+                type:
+                  type: string
+                  enum: [convert]
+                  description: Тип операции
+                name:
+                  type: string
+                  description: Имя нового снэпшота
+                  example: from_backup_19922
+      responses:
+        "200":
+          description: Задание на конвертацию
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+
+  # ─── SSH KEYS ─────────────────────────────────────────────────────────────
+
+  /v1/account/keys:
+    get:
+      tags: [SSH Keys]
+      summary: Список SSH-ключей
+      description: Возвращает список всех загруженных SSH-ключей аккаунта.
+      operationId: listSshKeys
+      responses:
+        "200":
+          description: Список SSH-ключей
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ssh_keys:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SshKey'
+              example:
+                ssh_keys:
+                  - fingerprint: "50:8c:26:58:b0:3c:96:24:14:e7:39:cb:2e:d8:5e:cd"
+                    id: 597
+                    name: Deployment key
+                    public_key: "ssh-rsa AAAAB3(...)dQ7Ay9 root@DESKTOP-F24V59S"
+
+    post:
+      tags: [SSH Keys]
+      summary: Добавить SSH-ключ
+      description: Загружает новый SSH-ключ. Отпечаток (fingerprint) вычисляется автоматически.
+      operationId: createSshKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, public_key]
+              properties:
+                name:
+                  type: string
+                  description: Имя ключа
+                  example: Deployment key
+                public_key:
+                  type: string
+                  description: Тело публичного ключа
+                  example: "ssh-rsa AAAAB3(...)dQ7Ay9 root@DESKTOP-F24V59S"
+      responses:
+        "200":
+          description: Созданный SSH-ключ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ssh_key:
+                    $ref: '#/components/schemas/SshKey'
+
+  /v1/account/keys/{key_id}:
+    put:
+      tags: [SSH Keys]
+      summary: Переименовать SSH-ключ
+      description: |
+        Изменяет имя SSH-ключа.
+        В качестве `key_id` можно передать числовой `id` или `fingerprint` ключа.
+      operationId: renameSshKey
+      parameters:
+        - name: key_id
+          in: path
+          required: true
+          description: ID ключа или его fingerprint
+          schema:
+            type: string
+            example: "50:8c:26:58:b0:3c:96:24:14:e7:39:cb:2e:d8:5e:cd"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Новое имя ключа
+                  example: PRIMARY KEY
+      responses:
+        "200":
+          description: Обновлённый SSH-ключ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ssh_key:
+                    $ref: '#/components/schemas/SshKey'
+
+    delete:
+      tags: [SSH Keys]
+      summary: Удалить SSH-ключ
+      description: |
+        Удаляет SSH-ключ. В качестве `key_id` можно передать числовой `id` или `fingerprint`.
+      operationId: deleteSshKey
+      parameters:
+        - name: key_id
+          in: path
+          required: true
+          description: ID ключа или его fingerprint
+          schema:
+            type: string
+            example: "50:8c:26:58:b0:3c:96:24:14:e7:39:cb:2e:d8:5e:cd"
+      responses:
+        "204":
+          description: Ключ успешно удалён (тело ответа пустое)
+
+  # ─── PTR RECORDS ──────────────────────────────────────────────────────────
+
+  /v1/ips/{ip_address}:
+    get:
+      tags: [IP Addresses]
+      summary: Получить информацию об IP-адресе
+      description: Возвращает детали конкретного IP-адреса, включая PTR-запись.
+      operationId: getIp
+      parameters:
+        - name: ip_address
+          in: path
+          required: true
+          description: IP-адрес (IPv4 или IPv6)
+          schema:
+            type: string
+            example: "193.124.204.254"
+      responses:
+        "200":
+          description: Информация об IP-адресе
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ip:
+                    $ref: '#/components/schemas/IpAddress'
+
+    put:
+      tags: [PTR Records]
+      summary: Изменить PTR-запись
+      description: Устанавливает PTR-запись (обратный DNS) для указанного IP-адреса.
+      operationId: updatePtr
+      parameters:
+        - name: ip_address
+          in: path
+          required: true
+          description: IP-адрес (IPv4 или IPv6)
+          schema:
+            type: string
+            example: "193.124.204.254"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ptr]
+              properties:
+                ptr:
+                  type: string
+                  description: Доменное имя для PTR-записи
+                  example: mail.mydomain.ru
+      responses:
+        "200":
+          description: Обновлённая PTR-запись
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ip:
+                    type: object
+                    properties:
+                      ptr:
+                        type: string
+                        example: mail.mydomain.ru
+
+    delete:
+      tags: [IP Addresses]
+      summary: Удалить дополнительный IP-адрес
+      description: Удаляет дополнительный IP-адрес с сервера.
+      operationId: deleteIp
+      parameters:
+        - name: ip_address
+          in: path
+          required: true
+          description: IP-адрес для удаления
+          schema:
+            type: string
+            example: "193.124.204.254"
+      responses:
+        "204":
+          description: IP-адрес успешно удалён (тело ответа пустое)
+
+  # ─── REGLETS ──────────────────────────────────────────────────────────────
+
+  /v1/reglets:
+    get:
+      tags: [Reglets]
+      summary: Список виртуальных серверов
+      description: Возвращает список всех виртуальных серверов аккаунта.
+      operationId: listReglets
+      responses:
+        "200":
+          description: Список серверов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  links:
+                    type: object
+                    properties:
+                      actions:
+                        type: array
+                        items: {}
+                  reglets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reglet'
+
+    post:
+      tags: [Reglets]
+      summary: Создать виртуальный сервер
+      description: |
+        Создаёт новый виртуальный сервер.
+
+        **Важно:** Тарифы (`plans`) и образы (`images`) получайте через v2 API,
+        но для создания сервера используйте v1 API.
+
+        Сервер можно создать из образа ОС/приложения (параметр `image` — slug строкой)
+        или из снэпшота (параметр `image` — числовой ID снэпшота).
+      operationId: createReglet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [size, image]
+              properties:
+                name:
+                  type: string
+                  description: Имя сервера (если не указано — генерируется автоматически)
+                  example: Sandbox
+                size:
+                  type: string
+                  description: Slug тарифа (из GET /v2/plans)
+                  example: cloud-1
+                image:
+                  oneOf:
+                    - type: string
+                      description: Slug образа (для ОС/приложений)
+                      example: docker-18.03ce
+                    - type: integer
+                      description: ID снэпшота
+                      example: 6655
+                ssh_keys:
+                  type: array
+                  description: Массив идентификаторов SSH-ключей (id или fingerprint)
+                  items:
+                    type: string
+                  example: ["50:8c:26:58:b0:3c:96:24:14:e7:39:cb:2e:d8:5e:cd"]
+                backups:
+                  type: string
+                  description: Включить бэкапирование
+                  enum: ["true", "false"]
+                  example: "true"
+                isp_license_size:
+                  type: string
+                  description: Тариф лицензии ISPmanager
+                  enum: [isp_lite6, isp_pro6, isp_host6]
+      responses:
+        "200":
+          description: Созданный сервер и задание на создание
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reglet:
+                    $ref: '#/components/schemas/Reglet'
+                  links:
+                    type: object
+                    properties:
+                      actions:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Action'
+
+  /v1/reglets/{reglet_id}:
+    get:
+      tags: [Reglets]
+      summary: Информация о сервере
+      description: Возвращает подробную информацию о конкретном виртуальном сервере.
+      operationId: getReglet
+      parameters:
+        - name: reglet_id
+          in: path
+          required: true
+          description: Идентификатор сервера
+          schema:
+            type: integer
+            example: 6867
+      responses:
+        "200":
+          description: Данные сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reglet:
+                    $ref: '#/components/schemas/Reglet'
+
+    put:
+      tags: [Reglets]
+      summary: Переименовать сервер
+      description: Изменяет отображаемое имя виртуального сервера.
+      operationId: renameReglet
+      parameters:
+        - name: reglet_id
+          in: path
+          required: true
+          description: Идентификатор сервера
+          schema:
+            type: integer
+            example: 6867
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Новое имя сервера
+                  example: VNC
+      responses:
+        "200":
+          description: Обновлённые данные сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reglet:
+                    $ref: '#/components/schemas/Reglet'
+
+    delete:
+      tags: [Reglets]
+      summary: Удалить сервер
+      description: Безвозвратно удаляет виртуальный сервер.
+      operationId: deleteReglet
+      parameters:
+        - name: reglet_id
+          in: path
+          required: true
+          description: Идентификатор сервера
+          schema:
+            type: integer
+            example: 6867
+      responses:
+        "204":
+          description: Сервер успешно удалён (тело ответа пустое)
+
+  /v1/reglets/{reglet_id}/actions:
+    post:
+      tags: [Reglets]
+      summary: Выполнить действие над сервером
+      description: |
+        Универсальный эндпоинт для выполнения различных операций над сервером.
+        Тип операции определяется полем `type` в теле запроса.
+
+        | `type`             | Описание                                    |
+        |---|---|
+        | `reboot`           | Перезагрузка сервера                        |
+        | `start`            | Включить сервер                             |
+        | `stop`             | Выключить сервер (биллинг продолжается)     |
+        | `resize`           | Сменить тариф (только повышение)            |
+        | `password_reset`   | Сбросить root-пароль                        |
+        | `rebuild`          | Переустановить систему                      |
+        | `clone`            | Клонировать сервер                          |
+        | `enable_backups`   | Включить бэкапирование                      |
+        | `disable_backups`  | Выключить бэкапирование                     |
+        | `restore`          | Восстановить из бэкапа                      |
+        | `snapshot`         | Создать снэпшот                             |
+
+        Все операции — асинхронны, возвращают объект `action`.
+      operationId: regletAction
+      parameters:
+        - name: reglet_id
+          in: path
+          required: true
+          description: Идентификатор сервера
+          schema:
+            type: integer
+            example: 6867
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ActionReboot'
+                - $ref: '#/components/schemas/ActionStartStop'
+                - $ref: '#/components/schemas/ActionResize'
+                - $ref: '#/components/schemas/ActionPasswordReset'
+                - $ref: '#/components/schemas/ActionRebuild'
+                - $ref: '#/components/schemas/ActionClone'
+                - $ref: '#/components/schemas/ActionBackups'
+                - $ref: '#/components/schemas/ActionRestore'
+                - $ref: '#/components/schemas/ActionSnapshot'
+              discriminator:
+                propertyName: type
+            examples:
+              reboot:
+                summary: Перезагрузка
+                value: {type: reboot}
+              start:
+                summary: Включить
+                value: {type: start}
+              stop:
+                summary: Выключить
+                value: {type: stop}
+              resize:
+                summary: Сменить тариф
+                value: {type: resize, size: cloud-4}
+              rebuild:
+                summary: Переустановить систему
+                value: {type: rebuild, image: ubuntu-20-04-amd64}
+              snapshot:
+                summary: Создать снэпшот
+                value: {type: snapshot, name: "my-snapshot", offline: 1}
+              restore:
+                summary: Восстановить из бэкапа
+                value: {type: restore, image: 12345}
+      responses:
+        "200":
+          description: Информация о поставленном задании
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+
+  # ─── SNAPSHOTS ────────────────────────────────────────────────────────────
+
+  /v1/snapshots:
+    get:
+      tags: [Snapshots]
+      summary: Список снэпшотов
+      description: Возвращает список всех снэпшотов аккаунта.
+      operationId: listSnapshots
+      responses:
+        "200":
+          description: Список снэпшотов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  snapshots:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Snapshot'
+              example:
+                snapshots:
+                  - created_at: "2018-07-12 02:42:00"
+                    distribution: ubuntu-16.04
+                    id: 6893
+                    min_disk_size: "10.00"
+                    name: snapshot 1
+                    private: 1
+                    size_gigabytes: "1.05"
+                    slug: null
+                    type: snapshot
+
+  /v1/snapshots/{snapshot_id}:
+    delete:
+      tags: [Snapshots]
+      summary: Удалить снэпшот
+      description: Безвозвратно удаляет снэпшот.
+      operationId: deleteSnapshot
+      parameters:
+        - name: snapshot_id
+          in: path
+          required: true
+          description: Идентификатор снэпшота
+          schema:
+            type: integer
+            example: 6893
+      responses:
+        "204":
+          description: Снэпшот успешно удалён (тело ответа пустое)
+
+  # ─── IP ADDRESSES ─────────────────────────────────────────────────────────
+
+  /v1/ips:
+    get:
+      tags: [IP Addresses]
+      summary: Список дополнительных IP-адресов
+      description: |
+        Возвращает список всех дополнительных IP-адресов аккаунта.
+        Можно отфильтровать по серверу через параметр `reglet_id`.
+      operationId: listIps
+      parameters:
+        - name: reglet_id
+          in: query
+          required: false
+          description: Фильтр по ID сервера
+          schema:
+            type: integer
+            example: 3319
+      responses:
+        "200":
+          description: Список IP-адресов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ips:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IpAddress'
+              example:
+                ips:
+                  - created_at: "2018-07-12 02:42:00"
+                    id: 6893
+                    ip: "2a00:f940:2:4:4::e"
+                    ptr: "2a00-f940-2-4-4-e.cloudvps.regruhosting.ru"
+                    region_slug: msk1
+                    reglet_id: "3319"
+                    status: active
+                    type: ipv6
+
+    post:
+      tags: [IP Addresses]
+      summary: Добавить IP-адрес
+      description: |
+        Заказывает дополнительные IP-адреса для сервера.
+        Ограничение: не более 4 адресов IPv4 и 4 адресов IPv6 на один сервер.
+        Хотя бы один из параметров `ipv4_count` или `ipv6_count` обязателен.
+      operationId: createIp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reglet_id]
+              properties:
+                reglet_id:
+                  type: integer
+                  description: ID сервера, к которому привяжется IP
+                  example: 3319
+                ipv4_count:
+                  type: integer
+                  description: Количество адресов IPv4 (от 1 до 4)
+                  minimum: 1
+                  maximum: 4
+                  example: 1
+                ipv6_count:
+                  type: integer
+                  description: Количество адресов IPv6 (от 1 до 4)
+                  minimum: 1
+                  maximum: 4
+                  example: 1
+      responses:
+        "200":
+          description: Результат запроса
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ips:
+                    type: object
+                    properties:
+                      ipv4_count:
+                        type: integer
+                      ipv6_count:
+                        type: integer
+                  links:
+                    type: object
+                    properties:
+                      actions:
+                        type: array
+                        items: {}
+
+  # ─── VPCS ─────────────────────────────────────────────────────────────────
+
+  /v1/vpcs:
+    get:
+      tags: [VPCs]
+      summary: Список приватных сетей
+      description: Возвращает список всех приватных сетей аккаунта.
+      operationId: listVpcs
+      responses:
+        "200":
+          description: Список приватных сетей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vpc'
+              example:
+                - resource_id: "123"
+                  name: My private network
+                  region_slug: msk1
+                  members: [1111, 1112, 1113]
+
+    post:
+      tags: [VPCs]
+      summary: Создать приватную сеть
+      description: Создаёт новую приватную сеть.
+      operationId: createVpc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Имя приватной сети
+                  example: "Приватная сеть № 1"
+      responses:
+        "200":
+          description: Созданная приватная сеть
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vpc'
+              example:
+                resource_id: "123"
+                name: "Приватная сеть № 1"
+                region_slug: msk1
+                members: []
+
+  /v1/vpcs/{vpc_id}:
+    get:
+      tags: [VPCs]
+      summary: Получить приватную сеть
+      description: Возвращает информацию о конкретной приватной сети.
+      operationId: getVpc
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+      responses:
+        "200":
+          description: Данные приватной сети
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vpc'
+
+    put:
+      tags: [VPCs]
+      summary: Переименовать приватную сеть
+      description: Изменяет имя приватной сети.
+      operationId: renameVpc
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Новое имя сети
+                  example: My new name private net
+      responses:
+        "200":
+          description: Обновлённые данные сети
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vpc'
+
+    delete:
+      tags: [VPCs]
+      summary: Удалить приватную сеть
+      description: |
+        Удаляет приватную сеть. **Внимание:** на текущий момент операция не реализована.
+      operationId: deleteVpc
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+      responses:
+        "204":
+          description: Сеть успешно удалена (тело ответа пустое)
+
+  /v1/vpcs/{vpc_id}/members:
+    get:
+      tags: [VPCs]
+      summary: Список ресурсов в приватной сети
+      description: Возвращает список идентификаторов серверов, подключённых к сети.
+      operationId: listVpcMembers
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+      responses:
+        "200":
+          description: Список участников сети
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  members:
+                    type: array
+                    items:
+                      type: integer
+                    example: [1111, 1112]
+
+    post:
+      tags: [VPCs]
+      summary: Подключить ресурс к приватной сети
+      description: |
+        Добавляет виртуальный сервер в приватную сеть. Даунтайма не будет.
+        Настройку сети в ОС выполняйте самостоятельно.
+        **Ограничение:** сервер может работать только с одной приватной сетью.
+      operationId: attachVpcMember
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resource_id]
+              properties:
+                resource_id:
+                  type: integer
+                  description: Идентификатор сервера (reglet)
+                  example: 123456
+      responses:
+        "200":
+          description: Задание поставлено в очередь
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  action_id:
+                    type: integer
+                    description: Идентификатор задания
+                    example: 111301
+
+  /v1/vpcs/{vpc_id}/members/{resource_id}:
+    delete:
+      tags: [VPCs]
+      summary: Отключить ресурс от приватной сети
+      description: Удаляет виртуальный сервер из приватной сети.
+      operationId: detachVpcMember
+      parameters:
+        - name: vpc_id
+          in: path
+          required: true
+          description: Идентификатор ресурса приватной сети
+          schema:
+            type: string
+            example: "123"
+        - name: resource_id
+          in: path
+          required: true
+          description: Идентификатор сервера
+          schema:
+            type: integer
+            example: 13144
+      responses:
+        "204":
+          description: Ресурс успешно отключён от сети (тело ответа пустое)
+
+# ─── COMPONENTS ───────────────────────────────────────────────────────────────
+
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Bearer-токен из панели управления CloudVPS (вкладка «Настройки»)
+
+  schemas:
+
+    # ── Action ──────────────────────────────────────────────────────────────
+
+    Action:
+      type: object
+      description: Асинхронное задание в очереди
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор задания
+          example: 119123
+        type:
+          type: string
+          description: Тип задания
+          example: reboot
+        status:
+          type: string
+          description: Статус задания
+          enum: [new, in-progress, completed, errored]
+          example: in-progress
+        region_slug:
+          type: string
+          description: Регион выполнения задания
+          example: msk1
+        resource_id:
+          type: integer
+          description: ID ресурса, над которым выполняется действие
+          example: 6867
+        resource_type:
+          type: string
+          description: Тип ресурса
+          example: reglet
+        created_at:
+          type: string
+          format: date-time
+          description: Время создания задания
+          example: "2019-03-04 18:11:01"
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время начала выполнения
+          example: "2018-07-12 01:31:44"
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время завершения
+          example: "2018-07-12 01:31:44"
+
+    ActionResponse:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/Action'
+
+    # ── Plan ────────────────────────────────────────────────────────────────
+
+    Plan:
+      type: object
+      description: Тарифный план
+      properties:
+        id:
+          type: integer
+          description: Идентификатор тарифа
+          example: 10451
+        name:
+          type: string
+          description: Отображаемое имя тарифа
+          example: HP C1-M1-D10
+        slug:
+          type: string
+          description: Уникальный читаемый идентификатор (используется при создании сервера)
+          example: c1-m1-d10-hp
+        plan_line:
+          type: string
+          description: Линейка тарифов
+          enum: [base, hp, highcpu, ddc, gpu-hp]
+          example: hp
+        vcpus:
+          type: integer
+          description: Количество vCPU
+          example: 1
+        memory:
+          type: integer
+          description: Объём RAM, МБ
+          example: 1024
+        disk:
+          type: integer
+          description: Объём диска, ГБ
+          example: 10
+        price_per_hour:
+          type: string
+          description: Стоимость в час, руб.
+          example: "0.71"
+        price_per_month:
+          type: integer
+          description: Стоимость в месяц, руб.
+          example: 480
+        unit:
+          type: string
+          description: Единица тарификации
+          enum: [hour]
+          example: hour
+        videocards:
+          type: integer
+          description: Количество GPU (0 — нет)
+          example: 0
+
+    PaginationMetadata:
+      type: object
+      description: Метаданные пагинации
+      properties:
+        pages:
+          type: object
+          properties:
+            current:
+              type: integer
+              description: Текущая страница
+              example: 1
+            items_per_page:
+              type: integer
+              description: Элементов на странице
+              example: 10
+            total:
+              type: integer
+              description: Всего страниц
+              example: 5
+        total:
+          type: integer
+          description: Всего элементов получено
+          example: 10
+
+    # ── Billing ─────────────────────────────────────────────────────────────
+
+    Price:
+      type: object
+      description: Цена ресурса
+      properties:
+        plan:
+          type: string
+          description: Идентификатор тарифа или типа ресурса
+          example: cloud-2-1018
+        price:
+          type: string
+          description: Цена в час, руб.
+          example: "0.71"
+        price_month:
+          type: integer
+          description: Цена в месяц, руб.
+          example: 480
+        type:
+          type: string
+          description: Тип ресурса
+          enum: [reglet, snapshot, ip, license, backup]
+          example: reglet
+        unit:
+          type: string
+          description: Единица списания
+          enum: [hour]
+          example: hour
+
+    BalanceData:
+      type: object
+      description: Биллинговая информация аккаунта
+      properties:
+        balance:
+          type: number
+          format: float
+          description: Текущий баланс денежных средств, руб.
+          example: 2154.55
+        bonus_balance:
+          type: number
+          format: float
+          description: Баланс бонусных средств, руб.
+          example: 41736.72
+        days_left:
+          type: integer
+          description: На сколько дней хватит текущих средств
+          example: 424
+        hours_left:
+          type: integer
+          description: На сколько часов хватит текущих средств
+          example: 10180
+        hourly_cost:
+          type: number
+          format: float
+          description: Суммарная стоимость всех ресурсов в час, руб.
+          example: 4.31128
+        monthly_cost:
+          type: number
+          format: float
+          description: Суммарная стоимость всех ресурсов в месяц, руб.
+          example: 2896.83
+        detalization:
+          type: array
+          description: Детализация расходов по ресурсам
+          items:
+            $ref: '#/components/schemas/BalanceDetalizationItem'
+
+    BalanceDetalizationItem:
+      type: object
+      description: Строка детализации расходов
+      properties:
+        name:
+          type: string
+          description: Имя ресурса (сервера)
+          example: Filipino Bird
+        plan:
+          type: string
+          description: Тариф ресурса
+          example: cloud-3
+        price:
+          type: string
+          description: Стоимость в час, руб.
+          example: "1.30952"
+        price_month:
+          type: string
+          description: Стоимость в месяц, руб.
+          example: "880.00"
+        resource_id:
+          type: integer
+          description: ID сервера
+          example: 321
+        state:
+          type: string
+          description: Состояние ресурса
+          example: active
+        type:
+          type: string
+          description: Тип ресурса
+          enum: [reglet, backup, snapshot, ip, license]
+          example: reglet
+        linked:
+          type: array
+          description: Связанные дочерние ресурсы (бэкапы, лицензии)
+          items:
+            type: object
+            properties:
+              plan:
+                type: string
+                example: cloud-3
+              price:
+                type: string
+                example: "0.26190"
+              price_month:
+                type: string
+                example: "176.00"
+              resource_id:
+                type: integer
+                example: 123
+              type:
+                type: string
+                example: backup
+
+    # ── Image ───────────────────────────────────────────────────────────────
+
+    Image:
+      type: object
+      description: Образ (ОС, приложение, снэпшот или бэкап)
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор
+          example: 1058359
+        name:
+          type: string
+          description: Отображаемое имя
+          example: Node.js
+        slug:
+          type: string
+          nullable: true
+          description: Уникальный читаемый идентификатор (null для снэпшотов)
+          example: ubuntu-20-04-amd64-nodejs-18
+        type:
+          type: string
+          description: Тип образа
+          enum: [application, backup, distribution, restore, snapshot]
+          example: application
+        distribution:
+          type: string
+          description: Базовый дистрибутив
+          example: ubuntu-20.04
+        private:
+          type: boolean
+          description: Признак приватности (true для снэпшотов)
+          example: false
+        region_slug:
+          type: string
+          description: Регион образа
+          example: openstack-msk1
+        size_gigabytes:
+          type: string
+          description: Размер образа, ГБ
+          example: "1.30"
+        min_disk_size:
+          type: string
+          nullable: true
+          description: Минимальный объём диска для развёртывания, ГБ
+          example: "4.88"
+        isp_license_size:
+          type: string
+          nullable: true
+          description: Тип лицензии ispmanager (если применимо)
+          example: null
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания образа
+          example: "2023-09-15 12:19:21"
+
+    # ── SSH Key ─────────────────────────────────────────────────────────────
+
+    SshKey:
+      type: object
+      description: SSH-ключ
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор ключа
+          example: 597
+        name:
+          type: string
+          description: Имя ключа
+          example: Deployment key
+        fingerprint:
+          type: string
+          description: Отпечаток ключа (MD5)
+          example: "50:8c:26:58:b0:3c:96:24:14:e7:39:cb:2e:d8:5e:cd"
+        public_key:
+          type: string
+          description: Тело публичного ключа
+          example: "ssh-rsa AAAAB3(...)dQ7Ay9 root@DESKTOP-F24V59S"
+
+    # ── Reglet ──────────────────────────────────────────────────────────────
+
+    Reglet:
+      type: object
+      description: Виртуальный сервер
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор сервера
+          example: 6891
+        name:
+          type: string
+          description: Имя сервера
+          example: VNC
+        hostname:
+          type: string
+          description: Hostname сервера
+          example: "193-124-206-121.cloudvps.regruhosting.ru"
+        status:
+          type: string
+          description: Статус сервера
+          enum: [new, active, off, suspended, archive]
+          example: active
+        sub_status:
+          type: string
+          nullable: true
+          description: Подстатус сервера
+          example: null
+        ip:
+          type: string
+          description: Основной IPv4-адрес
+          example: "193.124.206.121"
+        ipv6:
+          type: string
+          description: IPv6-адрес
+          example: "2a00:f40:2:4:2::1"
+        ptr:
+          type: string
+          description: PTR-запись основного IP
+          example: "193-124-206-121.cloudvps.regruhosting.ru"
+        vcpus:
+          type: integer
+          description: Количество vCPU
+          example: 1
+        memory:
+          type: integer
+          description: Объём RAM, МБ
+          example: 512
+        disk:
+          type: integer
+          description: Размер диска, ГБ
+          example: 10
+        region_slug:
+          type: string
+          description: Регион размещения
+          example: msk1
+        size_slug:
+          type: string
+          description: Идентификатор тарифа
+          example: cloud-1
+        size:
+          $ref: '#/components/schemas/SizeEmbed'
+        image_id:
+          type: integer
+          description: ID установленного образа
+          example: 3459
+        image:
+          $ref: '#/components/schemas/ImageEmbed'
+        backups_enabled:
+          oneOf:
+            - type: integer
+            - type: string
+          description: Включено ли бэкапирование (0/1)
+          example: 0
+        locked:
+          type: integer
+          description: Заблокирован ли сервер (0/1)
+          example: 0
+        service_id:
+          type: integer
+          description: ID услуги «Облачные VPS»
+          example: 31386957
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания
+          example: "2018-07-12 02:40:27"
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Дата удаления (null если активен)
+          example: null
+
+    SizeEmbed:
+      type: object
+      description: Краткая информация о тарифе (встроенная в объект сервера)
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: Cloud-1
+        slug:
+          type: string
+          example: cloud-1
+        memory:
+          type: integer
+          description: RAM, МБ
+          example: 512
+        vcpus:
+          type: integer
+          example: 1
+        disk:
+          type: integer
+          description: Диск, ГБ
+          example: 10
+
+    ImageEmbed:
+      type: object
+      description: Краткая информация об образе (встроенная в объект сервера)
+      properties:
+        id:
+          type: integer
+          example: 3459
+        name:
+          type: string
+          example: Ubuntu 16.04 LTS
+        slug:
+          type: string
+          example: ubuntu-16-04-amd64
+        type:
+          type: string
+          example: distribution
+        distribution:
+          type: string
+          example: ubuntu-16.04
+        private:
+          oneOf:
+            - type: integer
+            - type: boolean
+          example: 0
+        size_gigabytes:
+          type: string
+          example: "2.4"
+        min_disk_size:
+          type: string
+          example: "10"
+        created_at:
+          type: string
+          format: date-time
+          example: "2017-10-31 10:55:48"
+        region_slug:
+          type: string
+          example: msk1
+
+    # ── Snapshot ────────────────────────────────────────────────────────────
+
+    Snapshot:
+      type: object
+      description: Снэпшот виртуального сервера
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор снэпшота
+          example: 6893
+        name:
+          type: string
+          description: Имя снэпшота
+          example: snapshot 1
+        slug:
+          type: string
+          nullable: true
+          description: Всегда null для снэпшотов
+          example: null
+        type:
+          type: string
+          description: Тип образа
+          enum: [snapshot]
+          example: snapshot
+        distribution:
+          type: string
+          description: Базовый дистрибутив
+          example: ubuntu-16.04
+        private:
+          type: integer
+          description: Всегда 1 для снэпшотов
+          example: 1
+        size_gigabytes:
+          type: string
+          description: Размер снэпшота, ГБ
+          example: "1.05"
+        min_disk_size:
+          type: string
+          description: Минимальный диск для развёртывания, ГБ
+          example: "10.00"
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания
+          example: "2018-07-12 02:42:00"
+
+    # ── IP Address ──────────────────────────────────────────────────────────
+
+    IpAddress:
+      type: object
+      description: IP-адрес (дополнительный)
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор
+          example: 6893
+        ip:
+          type: string
+          description: Адрес (IPv4 или IPv6)
+          example: "2a00:f940:2:4:4::e"
+        type:
+          type: string
+          description: Тип адреса
+          enum: [ipv4, ipv6]
+          example: ipv6
+        ptr:
+          type: string
+          description: PTR-запись
+          example: "2a00-f940-2-4-4-e.cloudvps.regruhosting.ru"
+        status:
+          type: string
+          description: Статус IP-адреса
+          example: active
+        region_slug:
+          type: string
+          description: Регион
+          example: msk1
+        reglet_id:
+          type: string
+          description: ID привязанного сервера
+          example: "3319"
+        created_at:
+          type: string
+          format: date-time
+          description: Дата подключения
+          example: "2018-07-12 02:42:00"
+
+    # ── VPC ─────────────────────────────────────────────────────────────────
+
+    Vpc:
+      type: object
+      description: Приватная сеть
+      properties:
+        resource_id:
+          type: string
+          description: Уникальный идентификатор ресурса сети
+          example: "123"
+        name:
+          type: string
+          description: Имя сети
+          example: My private network
+        region_slug:
+          type: string
+          description: Регион
+          example: msk1
+        members:
+          type: array
+          description: Идентификаторы ресурсов (серверов), подключённых к сети
+          items:
+            type: integer
+          example: [1111, 1112, 1113]
+
+    # ── Reglet Action Schemas ────────────────────────────────────────────────
+
+    ActionReboot:
+      type: object
+      description: Перезагрузка сервера
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [reboot]
+          example: reboot
+
+    ActionStartStop:
+      type: object
+      description: Включение или выключение сервера
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [start, stop]
+          example: start
+
+    ActionResize:
+      type: object
+      description: Смена тарифа (только повышение)
+      required: [type, size]
+      properties:
+        type:
+          type: string
+          enum: [resize]
+          example: resize
+        size:
+          type: string
+          description: Slug нового тарифа
+          example: cloud-4
+
+    ActionPasswordReset:
+      type: object
+      description: Сброс root-пароля
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [password_reset]
+          example: password_reset
+
+    ActionRebuild:
+      type: object
+      description: Переустановка ОС на сервере
+      required: [type, image]
+      properties:
+        type:
+          type: string
+          enum: [rebuild]
+          example: rebuild
+        image:
+          oneOf:
+            - type: string
+              description: Slug образа ОС/приложения
+              example: ubuntu-20-04-amd64
+            - type: integer
+              description: ID снэпшота
+              example: 6893
+
+    ActionClone:
+      type: object
+      description: Клонирование сервера
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [clone]
+          example: clone
+
+    ActionBackups:
+      type: object
+      description: Включение или выключение бэкапирования
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [enable_backups, disable_backups]
+          example: enable_backups
+
+    ActionRestore:
+      type: object
+      description: Восстановление сервера из бэкапа
+      required: [type, image]
+      properties:
+        type:
+          type: string
+          enum: [restore]
+          example: restore
+        image:
+          type: integer
+          description: ID бэкапа для восстановления
+          example: 12345
+
+    ActionSnapshot:
+      type: object
+      description: Создание снэпшота сервера
+      required: [type, name]
+      properties:
+        type:
+          type: string
+          enum: [snapshot]
+          example: snapshot
+        name:
+          type: string
+          description: Имя снэпшота (не обязано быть уникальным)
+          example: snapshot-6891
+        offline:
+          type: integer
+          description: |
+            1 — консистентный снэпшот с остановкой сервера;
+            0 — без остановки
+          enum: [0, 1]
+          default: 0
+          example: 1

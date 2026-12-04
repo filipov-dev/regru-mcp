@@ -1,0 +1,1326 @@
+{
+  "apis": {
+    "cloudvps": "https://api.cloudvps.reg.ru",
+    "regru2": "https://api.reg.ru/api/regru2"
+  },
+  "funcs": [
+    {
+      "name": "cloudvps.get_action",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/actions/{action_id}",
+      "description": "Get status of an asynchronous CloudVPS action by action_id.",
+      "params": [
+        {
+          "name": "action_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Asynchronous action identifier."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_plans",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v2/plans",
+      "description": "List CloudVPS tariff plans (v2) with pagination and optional hardware filters.",
+      "params": [
+        {
+          "name": "region",
+          "location": "query",
+          "type": "string",
+          "required": true,
+          "enum": ["msk1", "openstack-msk1", "openstack-spb1", "openstack-sam1"],
+          "description": "Region slug."
+        },
+        {
+          "name": "page",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Page number (defaults to 1)."
+        },
+        {
+          "name": "items_per_page",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "default": 25,
+          "description": "Items per page, 1..100 (defaults to 25)."
+        },
+        {
+          "name": "plan_line",
+          "location": "query",
+          "type": "string",
+          "required": false,
+          "enum": ["base", "hp", "highcpu", "ddc", "gpu-hp"],
+          "description": "Plan line filter."
+        },
+        {
+          "name": "disk",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Disk size in GB."
+        },
+        {
+          "name": "memory",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Memory size in GB."
+        },
+        {
+          "name": "vcpus",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "description": "vCPU count."
+        },
+        {
+          "name": "unit",
+          "location": "query",
+          "type": "string",
+          "required": false,
+          "enum": ["hour"],
+          "description": "Billing unit filter."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_prices",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/prices",
+      "description": "Get REG.RU CloudVPS price list.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.get_balance_data",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/balance_data",
+      "description": "Get CloudVPS account balance, bonus balance, forecast and resource cost breakdown.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.list_images",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v2/images",
+      "description": "List OS, application, backup, restore and snapshot images (v2) with pagination.",
+      "params": [
+        {
+          "name": "region",
+          "location": "query",
+          "type": "string",
+          "required": true,
+          "enum": ["msk1", "openstack-msk1", "openstack-spb1", "openstack-sam1"],
+          "description": "Region slug."
+        },
+        {
+          "name": "page",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Page number (defaults to 1)."
+        },
+        {
+          "name": "items_per_page",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "default": 25,
+          "description": "Items per page, 1..100 (defaults to 25)."
+        },
+        {
+          "name": "type",
+          "location": "query",
+          "type": "string",
+          "required": false,
+          "enum": ["application", "backup", "distribution", "restore", "snapshot"],
+          "description": "Image type filter."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.convert_backup_to_snapshot",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/images/{image_id}/actions",
+      "description": "Start converting a backup image to a snapshot (may be unimplemented by CloudVPS).",
+      "params": [
+        {
+          "name": "image_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Backup image ID."
+        },
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Name for the new snapshot."
+        }
+      ],
+      "body_template": {
+        "type": { "const": "convert" },
+        "name": "name"
+      }
+    },
+    {
+      "name": "cloudvps.list_ssh_keys",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/account/keys",
+      "description": "List all SSH public keys in the CloudVPS account.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.create_ssh_key",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/account/keys",
+      "description": "Upload a new SSH public key to the CloudVPS account.",
+      "params": [
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "SSH key label."
+        },
+        {
+          "name": "public_key",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "SSH public key body."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.rename_ssh_key",
+      "api": "cloudvps",
+      "method": "PUT",
+      "path": "/v1/account/keys/{key_id}",
+      "description": "Rename an SSH key by numeric ID or fingerprint.",
+      "params": [
+        {
+          "name": "key_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "SSH key ID or fingerprint."
+        },
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "New SSH key name."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.delete_ssh_key",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/account/keys/{key_id}",
+      "description": "Delete an SSH key by numeric ID or fingerprint.",
+      "params": [
+        {
+          "name": "key_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "SSH key ID or fingerprint."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.get_ip",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/ips/{ip_address}",
+      "description": "Get details and PTR record of an additional IPv4/IPv6 address.",
+      "params": [
+        {
+          "name": "ip_address",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "IPv4 or IPv6 address."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.update_ptr",
+      "api": "cloudvps",
+      "method": "PUT",
+      "path": "/v1/ips/{ip_address}",
+      "description": "Set reverse DNS (PTR) record for a CloudVPS IP address.",
+      "params": [
+        {
+          "name": "ip_address",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "IPv4 or IPv6 address."
+        },
+        {
+          "name": "ptr",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain hostname for the PTR record."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.delete_ip",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/ips/{ip_address}",
+      "description": "Remove an additional IP address from a server.",
+      "params": [
+        {
+          "name": "ip_address",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "IP address to delete."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_reglets",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/reglets",
+      "description": "List all CloudVPS virtual servers (reglets) in the account.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.create_reglet",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/reglets",
+      "description": "Create a new CloudVPS virtual server from an image slug or snapshot ID.",
+      "params": [
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Server name (auto-generated if omitted)."
+        },
+        {
+          "name": "size",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Plan slug from cloudvps_list_plans."
+        },
+        {
+          "name": "image",
+          "location": "body",
+          "type": "string_or_integer",
+          "required": true,
+          "description": "Image slug (string) or snapshot ID (integer)."
+        },
+        {
+          "name": "ssh_keys",
+          "location": "body",
+          "type": "string_array",
+          "required": false,
+          "description": "Array of SSH key IDs or fingerprints."
+        },
+        {
+          "name": "backups",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["true", "false"],
+          "description": "Enable backups (\"true\" or \"false\")."
+        },
+        {
+          "name": "isp_license_size",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["isp_lite6", "isp_pro6", "isp_host6"],
+          "description": "ISPmanager license tier."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.get_reglet",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/reglets/{reglet_id}",
+      "description": "Get detailed information about a CloudVPS virtual server.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Virtual server ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.rename_reglet",
+      "api": "cloudvps",
+      "method": "PUT",
+      "path": "/v1/reglets/{reglet_id}",
+      "description": "Rename a CloudVPS virtual server.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Virtual server ID."
+        },
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "New server name."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.delete_reglet",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/reglets/{reglet_id}",
+      "description": "Permanently delete a CloudVPS virtual server.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Virtual server ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.reglet_action",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/reglets/{reglet_id}/actions",
+      "description": "Run a non-destructive asynchronous server action: reboot, start, stop, resize, clone, enable_backups, disable_backups, snapshot.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Virtual server ID."
+        },
+        {
+          "name": "type",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["reboot", "start", "stop", "resize", "clone", "enable_backups", "disable_backups", "snapshot"],
+          "description": "Operational action type."
+        },
+        {
+          "name": "size",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "New plan slug for resize."
+        },
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Snapshot name for snapshot."
+        },
+        {
+          "name": "offline",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to stop the server for a consistent snapshot, 0 otherwise."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.reglet_destructive_action",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/reglets/{reglet_id}/actions",
+      "description": "Run a destructive asynchronous server action that wipes OS/data or resets root password: rebuild, restore, password_reset.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Virtual server ID."
+        },
+        {
+          "name": "type",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["rebuild", "restore", "password_reset"],
+          "description": "Destructive action type."
+        },
+        {
+          "name": "image",
+          "location": "body",
+          "type": "string_or_integer",
+          "required": false,
+          "description": "OS image slug / snapshot ID for rebuild, or backup ID for restore."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_snapshots",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/snapshots",
+      "description": "List all snapshots in the CloudVPS account.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.delete_snapshot",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/snapshots/{snapshot_id}",
+      "description": "Permanently delete a snapshot.",
+      "params": [
+        {
+          "name": "snapshot_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Snapshot ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_ips",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/ips",
+      "description": "List additional IP addresses, optionally filtered by server ID.",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "query",
+          "type": "integer",
+          "required": false,
+          "description": "Optional server ID filter."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.create_ip",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/ips",
+      "description": "Order additional IPv4 and/or IPv6 addresses for a CloudVPS server (at least one count is required).",
+      "params": [
+        {
+          "name": "reglet_id",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Server ID to attach the IP(s) to."
+        },
+        {
+          "name": "ipv4_count",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Number of IPv4 addresses (1..4)."
+        },
+        {
+          "name": "ipv6_count",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Number of IPv6 addresses (1..4)."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_vpcs",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/vpcs",
+      "description": "List all private networks (VPCs) in the CloudVPS account.",
+      "params": []
+    },
+    {
+      "name": "cloudvps.create_vpc",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/vpcs",
+      "description": "Create a new private network (VPC).",
+      "params": [
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Private network name."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.get_vpc",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/vpcs/{vpc_id}",
+      "description": "Get details of a private network (VPC).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.rename_vpc",
+      "api": "cloudvps",
+      "method": "PUT",
+      "path": "/v1/vpcs/{vpc_id}",
+      "description": "Rename a private network (VPC).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        },
+        {
+          "name": "name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "New private network name."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.delete_vpc",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/vpcs/{vpc_id}",
+      "description": "Delete a private network (may be unimplemented by CloudVPS).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.list_vpc_members",
+      "api": "cloudvps",
+      "method": "GET",
+      "path": "/v1/vpcs/{vpc_id}/members",
+      "description": "List server IDs attached to a private network (VPC).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.attach_vpc_member",
+      "api": "cloudvps",
+      "method": "POST",
+      "path": "/v1/vpcs/{vpc_id}/members",
+      "description": "Attach a CloudVPS server to a private network (VPC).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        },
+        {
+          "name": "resource_id",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Server ID (reglet) to attach."
+        }
+      ]
+    },
+    {
+      "name": "cloudvps.detach_vpc_member",
+      "api": "cloudvps",
+      "method": "DELETE",
+      "path": "/v1/vpcs/{vpc_id}/members/{resource_id}",
+      "description": "Detach a CloudVPS server from a private network (VPC).",
+      "params": [
+        {
+          "name": "vpc_id",
+          "location": "path",
+          "type": "string",
+          "required": true,
+          "description": "Private network resource ID."
+        },
+        {
+          "name": "resource_id",
+          "location": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Server ID (reglet) to detach."
+        }
+      ]
+    },
+    {
+      "name": "regru2.user_get_balance",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/user/get_balance",
+      "description": "Get main REG.RU account balance and prepayment state via REG.API v2.",
+      "params": [
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Optional currency code for balance display."
+        }
+      ]
+    },
+    {
+      "name": "regru2.user_get_statistics",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/user/get_statistics",
+      "description": "Get main REG.RU account summary statistics (services, domains, active counts).",
+      "params": []
+    },
+    {
+      "name": "regru2.service_get_list",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_list",
+      "description": "List services in the main REG.RU account (domains, hosting, SSL, etc.).",
+      "params": [
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional service type filter, e.g. domain, srv_hosting_ispmgr, ssl."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_get_info",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_info",
+      "description": "Get detailed info for a service by service_id or dname.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (or pass dname)."
+        },
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name if querying a domain service."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_set_autorenew_flag",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/set_autorenew_flag",
+      "description": "Enable or disable auto-renewal for a domain or service in REG.API v2.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (either service_id or dname)."
+        },
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name (either dname or service_id)."
+        },
+        {
+          "name": "flag_value",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "enum": [0, 1],
+          "description": "1 to enable auto-renewal, 0 to disable."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_get_prices",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/get_prices",
+      "description": "Get domain registration, renewal and transfer prices.",
+      "params": [
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Currency code."
+        },
+        {
+          "name": "show_renew_data",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to include renewal prices."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_check",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/check",
+      "description": "Check domain availability for registration.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name to check, e.g. example.com."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }]
+      }
+    },
+    {
+      "name": "regru2.domain_get_nss",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/get_nss",
+      "description": "Get current authoritative name servers (NS) for a domain.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }]
+      }
+    },
+    {
+      "name": "regru2.domain_update_nss",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/update_nss",
+      "description": "Update authoritative name servers (NS) for a domain.",
+      "params": [
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "ns0",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Primary name server (ns0)."
+        },
+        {
+          "name": "ns1",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Secondary name server (ns1)."
+        },
+        {
+          "name": "ns2",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional third name server (ns2)."
+        },
+        {
+          "name": "ns3",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional fourth name server (ns3)."
+        }
+      ],
+      "body_template": {
+        "dname": "dname",
+        "nss": {
+          "ns0": "ns0",
+          "ns1": "ns1",
+          "ns2": "ns2",
+          "ns3": "ns3"
+        }
+      }
+    },
+    {
+      "name": "regru2.zone_get_resource_records",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/get_resource_records",
+      "description": "Get all DNS resource records for a domain zone hosted at REG.RU.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }]
+      }
+    },
+    {
+      "name": "regru2.zone_add_alias",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_alias",
+      "description": "Add an A (IPv4) DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex, * for wildcard, or host label)."
+        },
+        {
+          "name": "ipaddr",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Target IPv4 address."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "ipaddr": "ipaddr"
+      }
+    },
+    {
+      "name": "regru2.zone_add_aaaa",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_aaaa",
+      "description": "Add an AAAA (IPv6) DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex)."
+        },
+        {
+          "name": "ipaddr",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Target IPv6 address."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "ipaddr": "ipaddr"
+      }
+    },
+    {
+      "name": "regru2.zone_add_cname",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_cname",
+      "description": "Add a CNAME DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain name."
+        },
+        {
+          "name": "canonical_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Target canonical hostname."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "canonical_name": "canonical_name"
+      }
+    },
+    {
+      "name": "regru2.zone_add_mx",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_mx",
+      "description": "Add an MX DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex)."
+        },
+        {
+          "name": "mail_server",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Mail server hostname."
+        },
+        {
+          "name": "priority",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "description": "MX priority (defaults to 10)."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "mail_server": "mail_server",
+        "priority": "priority"
+      }
+    },
+    {
+      "name": "regru2.zone_add_txt",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_txt",
+      "description": "Add a TXT DNS record (SPF, DKIM, verification, ACME) to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex, or e.g. _acme-challenge)."
+        },
+        {
+          "name": "text",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "TXT record payload."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "text": "text"
+      }
+    },
+    {
+      "name": "regru2.zone_add_srv",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_srv",
+      "description": "Add an SRV DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Service/protocol subdomain, e.g. _sip._tcp."
+        },
+        {
+          "name": "priority",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "SRV priority."
+        },
+        {
+          "name": "weight",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "SRV weight."
+        },
+        {
+          "name": "port",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Target TCP/UDP port."
+        },
+        {
+          "name": "target",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Target hostname."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "priority": "priority",
+        "weight": "weight",
+        "port": "port",
+        "target": "target"
+      }
+    },
+    {
+      "name": "regru2.zone_add_caa",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/add_caa",
+      "description": "Add a CAA DNS record to a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex)."
+        },
+        {
+          "name": "flag",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "CAA flag (typically 0 or 128)."
+        },
+        {
+          "name": "tag",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["issue", "issuewild", "iodef"],
+          "description": "CAA tag."
+        },
+        {
+          "name": "value",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "CA domain or reporting URI."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "flag": "flag",
+        "tag": "tag",
+        "value": "value"
+      }
+    },
+    {
+      "name": "regru2.zone_remove_record",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/remove_record",
+      "description": "Remove a specific DNS record from a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "subdomain",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Subdomain (@ for apex)."
+        },
+        {
+          "name": "record_type",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["A", "AAAA", "CNAME", "MX", "TXT", "SRV", "CAA", "NS"],
+          "description": "DNS record type."
+        },
+        {
+          "name": "content",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Record value to pinpoint which entry to delete."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }],
+        "subdomain": "subdomain",
+        "record_type": "record_type",
+        "content": "content"
+      }
+    },
+    {
+      "name": "regru2.zone_clear",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/zone/clear",
+      "description": "Delete ALL custom DNS resource records from a domain zone.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name whose DNS zone will be cleared."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }]
+      }
+    },
+    {
+      "name": "regru2.bill_get_for_period",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/bill/get_for_period",
+      "description": "List main cabinet invoices for a date period.",
+      "params": [
+        {
+          "name": "start_date",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Period start date (YYYY-MM-DD)."
+        },
+        {
+          "name": "end_date",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Period end date (YYYY-MM-DD)."
+        }
+      ]
+    },
+    {
+      "name": "regru2.bill_get_not_payed",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/bill/get_not_payed",
+      "description": "List unpaid invoices in the main REG.RU cabinet.",
+      "params": []
+    }
+  ]
+}
