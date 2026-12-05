@@ -23,6 +23,10 @@ BIN_NAME="regru-mcp"
 # release first. Filled in by the release pipeline; keep the markers.
 # @@RELEASES_BEGIN@@
 RELEASES='
+v0.2.0 regru-mcp-v0.2.0-macos-universal.tar.gz 7f76e29b5222a485696c5d795ac0e711c50074e702a7bebee9137ab803766f2e https://github.com/filipov-dev/regru-mcp/releases/download/v0.2.0/regru-mcp-v0.2.0-macos-universal.tar.gz
+v0.2.0 regru-mcp-v0.2.0-linux-x86_64.tar.gz cd76874f3ce745e9a2d0b58a0443b593e84a880b46858ceea02960fb456b4efc https://github.com/filipov-dev/regru-mcp/releases/download/v0.2.0/regru-mcp-v0.2.0-linux-x86_64.tar.gz
+v0.2.0 regru-mcp-v0.2.0-linux-aarch64.tar.gz 6a29d54ea9e5e82d46bf12b6facf1e9fb1dd8cd25c19da1675cbfb5bb7c1efbb https://github.com/filipov-dev/regru-mcp/releases/download/v0.2.0/regru-mcp-v0.2.0-linux-aarch64.tar.gz
+v0.2.0 SHA256SUMS - https://github.com/filipov-dev/regru-mcp/releases/download/v0.2.0/SHA256SUMS
 v0.1.0 regru-mcp-v0.1.0-macos-universal.tar.gz 2ec172ef080519592eda0ed334dd63e060d7c18480e9d33d35da911d0d420c19 https://github.com/filipov-dev/regru-mcp/releases/download/v0.1.0/regru-mcp-v0.1.0-macos-universal.tar.gz
 v0.1.0 regru-mcp-v0.1.0-linux-x86_64.tar.gz 56a3d40d3b87c2fe87594e439860b910f8679e87ac18a4c1c8ed4a26d4ddc15d https://github.com/filipov-dev/regru-mcp/releases/download/v0.1.0/regru-mcp-v0.1.0-linux-x86_64.tar.gz
 v0.1.0 regru-mcp-v0.1.0-linux-aarch64.tar.gz 23007c76641af633dcf77a0b8d0877d94f3102ab2e51a6f68ef2de1121b5cc42 https://github.com/filipov-dev/regru-mcp/releases/download/v0.1.0/regru-mcp-v0.1.0-linux-aarch64.tar.gz
