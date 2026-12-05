@@ -103,12 +103,18 @@ impl Presence for FakePresence {
 /// Ключи параметров, которые ставятся в начало описания диалога Touch ID,
 /// чтобы домен, тип записи, адрес или сумма не обрезались при усечении строки.
 const PRIORITY_KEYS: &[&str] = &[
+    "amount",
+    "currency",
     "dname",
     "domain",
     "domain_name",
     "domains",
-    "service_id",
     "bill_id",
+    "bills",
+    "service_id",
+    "servtype",
+    "period",
+    "pay_type",
     "subdomain",
     "record_type",
     "ipaddr",
@@ -122,9 +128,6 @@ const PRIORITY_KEYS: &[&str] = &[
     "ns0",
     "ns1",
     "flag_value",
-    "amount",
-    "currency",
-    "period",
 ];
 
 /// Собирает компактную безопасную строку причины для системного диалога Touch ID.

@@ -382,3 +382,300 @@ async fn mcp_duplex_handshake_lists_tools_and_blocks_disabled_operations() {
     client.cancel().await.unwrap();
     server_task.abort();
 }
+
+fn make_server_with_toolsets(
+    mock: &MockServer,
+    max_access: AccessLevel,
+    toolsets: Option<Vec<String>>,
+    presence: Arc<dyn regru_mcp_core::Presence>,
+) -> RegRuServer {
+    let store = Arc::new(InMemoryStore::new());
+    store
+        .save(
+            "test",
+            &RegRuCredentials::new(
+                Some("tok-cloud-secret-123".into()),
+                Some(RegRu2Credentials::new(
+                    "user@example.com",
+                    "pw-regru2-secret-456",
+                )),
+            ),
+        )
+        .unwrap();
+    let cloudvps_base: regru_api::Url = mock.uri().parse().unwrap();
+    let regru2_base: regru_api::Url = format!("{}/api/regru2", mock.uri()).parse().unwrap();
+    let client = RegRuClient::new(
+        cloudvps_base,
+        regru2_base,
+        store,
+        "test".to_owned(),
+        DEFAULT_MAX_RESPONSE_BYTES,
+    )
+    .unwrap();
+    RegRuServer::new(
+        client,
+        ServerOptions {
+            max_access,
+            toolsets,
+            dynamic_toolsets: false,
+            profile: Some("test".into()),
+            ..ServerOptions::default()
+        },
+        FilePolicy::disabled(),
+        presence,
+    )
+    .unwrap()
+}
+
+#[tokio::test]
+async fn wave3_opt_in_toolsets_require_explicit_enable_confirm_and_presence_with_amount() {
+    let mock = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/service/refill"))
+        .and(body_string_contains("250"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/bill/change_pay_type"))
+        .and(body_string_contains("prepay"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/domain/create"))
+        .and(body_string_contains("new-domain.ru"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+
+    // Default toolsets at Destructive access STILL hide opt-in financial/order toolsets.
+    let presence_default = Arc::new(FakePresence::allow());
+    let default_server = make_server_with_toolsets(
+        &mock,
+        AccessLevel::Destructive,
+        None,
+        presence_default.clone(),
+    );
+    assert!(
+        default_server
+            .registry()
+            .get("regru_domain_create")
+            .is_none()
+    );
+    assert!(
+        default_server
+            .registry()
+            .get("regru_service_renew")
+            .is_none()
+    );
+    assert!(
+        default_server
+            .registry()
+            .get("regru_bill_change_pay_type")
+            .is_none()
+    );
+    assert!(
+        default_server
+            .registry()
+            .get("regru_folder_create")
+            .is_some()
+    );
+    assert!(default_server.registry().get("regru_hosting_nop").is_some());
+
+    // Opt-in toolsets enabled explicitly:
+    let presence = Arc::new(FakePresence::allow());
+    let server = make_server_with_toolsets(
+        &mock,
+        AccessLevel::Destructive,
+        Some(vec![
+            "regru_billing_pay".to_owned(),
+            "regru_domain_orders".to_owned(),
+        ]),
+        presence.clone(),
+    );
+    assert!(server.registry().get("regru_domain_create").is_some());
+    assert!(server.registry().get("regru_service_renew").is_some());
+    assert!(
+        server
+            .registry()
+            .get("regru_bill_change_pay_type")
+            .is_some()
+    );
+
+    // Missing confirm: true fails before Presence & HTTP.
+    let no_confirm = server
+        .call(
+            "regru_service_refill",
+            obj(json!({"service_id": 4242, "amount": "250", "currency": "RUR"})),
+        )
+        .await
+        .unwrap();
+    assert_eq!(no_confirm.is_error, Some(true));
+    assert!(text_of(&no_confirm).contains("confirm: true"));
+    assert!(presence.reasons().is_empty());
+
+    // With confirm: true -> Presence prompt puts amount & currency right at the front.
+    let ok_refill = server
+        .call(
+            "regru_service_refill",
+            obj(json!({"service_id": 4242, "amount": "250", "currency": "RUR", "confirm": true})),
+        )
+        .await
+        .unwrap();
+    assert_ne!(ok_refill.is_error, Some(true), "{}", text_of(&ok_refill));
+    assert_eq!(presence.reasons().len(), 1);
+    let reason0 = &presence.reasons()[0];
+    assert!(reason0.contains("amount=250, currency=RUR"), "{reason0}");
+    assert!(reason0.contains("service_id=4242"), "{reason0}");
+
+    // Bill payment prompts Presence with currency and bills.
+    let ok_bill = server
+        .call(
+            "regru_bill_change_pay_type",
+            obj(json!({
+                "bills": [1001, 1002],
+                "pay_type": "prepay",
+                "currency": "RUR",
+                "confirm": true
+            })),
+        )
+        .await
+        .unwrap();
+    assert_ne!(ok_bill.is_error, Some(true), "{}", text_of(&ok_bill));
+    let reason1 = &presence.reasons()[1];
+    assert!(
+        reason1.contains("currency=RUR, bills=[1001|1002], pay_type=prepay"),
+        "{reason1}"
+    );
+
+    // Domain create also succeeds with mock Presence + wiremock.
+    let ok_create = server
+        .call(
+            "regru_domain_create",
+            obj(json!({
+                "domain_name": "new-domain.ru",
+                "period": 1,
+                "contacts": {"o_first_name": "Ivan"},
+                "confirm": true
+            })),
+        )
+        .await
+        .unwrap();
+    assert_ne!(ok_create.is_error, Some(true), "{}", text_of(&ok_create));
+    assert_eq!(presence.reasons().len(), 3);
+}
+
+#[tokio::test]
+async fn wave4_folders_hosting_ssl_and_contacts_enforce_presence_and_access_levels() {
+    let mock = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/service/get_servtype_details"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/service/resend_mail"))
+        .and(body_string_contains("approver_email"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/domain/update_contacts"))
+        .and(body_string_contains("example.ru"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/folder/create"))
+        .and(body_string_contains("prod"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/api/regru2/folder/replace_services"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"result": "success"})))
+        .expect(1)
+        .mount(&mock)
+        .await;
+
+    let presence = Arc::new(FakePresence::allow());
+    let server = make_server(&mock, AccessLevel::Destructive, false, presence.clone());
+
+    // Read op skips Presence.
+    let ssl_info = server
+        .call(
+            "regru_service_get_servtype_details",
+            obj(json!({"servtype": "srv_ssl_certificate"})),
+        )
+        .await
+        .unwrap();
+    assert_ne!(ssl_info.is_error, Some(true), "{}", text_of(&ssl_info));
+    assert!(presence.reasons().is_empty());
+
+    // Write ops trigger Presence.
+    let resend = server
+        .call(
+            "regru_service_resend_mail",
+            obj(json!({
+                "domain_name": "example.ru",
+                "servtype": "srv_ssl_certificate",
+                "mailtype": "approver_email"
+            })),
+        )
+        .await
+        .unwrap();
+    assert_ne!(resend.is_error, Some(true), "{}", text_of(&resend));
+
+    let contacts = server
+        .call(
+            "regru_domain_update_contacts",
+            obj(json!({
+                "dname": "example.ru",
+                "contacts": {"o_email": "ops@example.ru"}
+            })),
+        )
+        .await
+        .unwrap();
+    assert_ne!(contacts.is_error, Some(true), "{}", text_of(&contacts));
+
+    let folder_new = server
+        .call("regru_folder_create", obj(json!({"folder_name": "prod"})))
+        .await
+        .unwrap();
+    assert_ne!(folder_new.is_error, Some(true), "{}", text_of(&folder_new));
+
+    assert_eq!(presence.reasons().len(), 3);
+
+    // Destructive folder replace requires confirm: true + Presence.
+    let bad_replace = server
+        .call(
+            "regru_folder_replace_services",
+            obj(json!({"folder_name": "prod", "services": [{"domain_name": "example.ru"}]})),
+        )
+        .await
+        .unwrap();
+    assert_eq!(bad_replace.is_error, Some(true));
+    assert_eq!(presence.reasons().len(), 3);
+
+    let ok_replace = server
+        .call(
+            "regru_folder_replace_services",
+            obj(json!({
+                "folder_name": "prod",
+                "services": [{"domain_name": "example.ru"}],
+                "confirm": true
+            })),
+        )
+        .await
+        .unwrap();
+    assert_ne!(ok_replace.is_error, Some(true), "{}", text_of(&ok_replace));
+    assert_eq!(presence.reasons().len(), 4);
+}

@@ -12,7 +12,7 @@ jaq-core = "3.1.2"
 jaq-json = { version = "2.0.3", features = ["serde"] }
 jaq-std = "3.0.4"
 regex = "1.13.1"
-regru-api = { version = "0.1.0", path = "../regru-api" }
+regru-api = { version = "0.2.0", path = "../regru-api" }
 rmcp = { version = "3.12.1", default-features = false, features = ["server"] }
 serde.workspace = true
 serde_json.workspace = true

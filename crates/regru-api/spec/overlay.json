@@ -39,6 +39,24 @@
     {
       "slug": "regru_billing",
       "description": "Main REG.RU cabinet invoices and unpaid bills (REG.API v2)"
+    },
+    {
+      "slug": "regru_folders",
+      "description": "Main REG.RU cabinet folders for grouping domains and services (REG.API v2)"
+    },
+    {
+      "slug": "regru_hosting",
+      "description": "Main REG.RU hosting, Jelastic and SSL certificate operations via service/hosting endpoints (REG.API v2)"
+    },
+    {
+      "slug": "regru_domain_orders",
+      "description": "Main REG.RU paid domain registration, transfer and service order operations (opt-in, destructive, Touch ID; REG.API v2)",
+      "default": false
+    },
+    {
+      "slug": "regru_billing_pay",
+      "description": "Main REG.RU paid renewals, upgrades, refills, invoice payments and deletions (opt-in, destructive, Touch ID; REG.API v2)",
+      "default": false
     }
   ],
   "operations": [
@@ -465,6 +483,294 @@
       "access": "read",
       "confirm": false,
       "summary": "List unpaid invoices in the main REG.RU cabinet."
+    },
+    {
+      "func": "regru2.domain_create",
+      "tool": "regru_domain_create",
+      "toolset": "regru_domain_orders",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Register and pay for a new domain name via POST /domain/create (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.domain_transfer",
+      "tool": "regru_domain_transfer",
+      "toolset": "regru_domain_orders",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Initiate paid domain transfer to REG.RU via POST /domain/transfer (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_create",
+      "tool": "regru_service_create",
+      "toolset": "regru_domain_orders",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Order and pay for a new REG.RU service (hosting, SSL certificate, VPS) via POST /service/create (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_renew",
+      "tool": "regru_service_renew",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Renew a domain (domain/renew alias) or service via POST /service/renew (financial charge; requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_upgrade",
+      "tool": "regru_service_upgrade",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Upgrade a hosting/VPS tariff plan via POST /service/upgrade (financial charge; requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_refill",
+      "tool": "regru_service_refill",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Transfer funds from REG.RU balance to a Jelastic service via POST /service/refill (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_delete",
+      "tool": "regru_service_delete",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Permanently delete/cancel a service (service/remove alias) via POST /service/delete (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.bill_change_pay_type",
+      "tool": "regru_bill_change_pay_type",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Pay or change payment method for invoice(s) (bill/pay alias) via POST /bill/change_pay_type (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.bill_delete",
+      "tool": "regru_bill_delete",
+      "toolset": "regru_billing_pay",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Delete unpaid invoice(s) via POST /bill/delete (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.domain_get_suggest",
+      "tool": "regru_domain_get_suggest",
+      "toolset": "regru_domains",
+      "access": "read",
+      "confirm": false,
+      "summary": "Suggest available domain names for keyword(s)."
+    },
+    {
+      "func": "regru2.domain_get_docs_upload_uri",
+      "tool": "regru_domain_get_docs_upload_uri",
+      "toolset": "regru_domains",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get verification document upload link for .RU/.SU/.РФ domains."
+    },
+    {
+      "func": "regru2.domain_update_contacts",
+      "tool": "regru_domain_update_contacts",
+      "toolset": "regru_domains",
+      "access": "write",
+      "confirm": false,
+      "summary": "Update registrant and admin/tech/billing domain contacts (requires Touch ID)."
+    },
+    {
+      "func": "regru2.domain_update_private_person_flag",
+      "tool": "regru_domain_update_private_person_flag",
+      "toolset": "regru_domains",
+      "access": "write",
+      "confirm": false,
+      "summary": "Show or hide domain contact details via Private Person WHOIS flag (requires Touch ID)."
+    },
+    {
+      "func": "regru2.service_get_details",
+      "tool": "regru_service_get_details",
+      "toolset": "regru_services",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get full service details including domain contacts and hosting/SSL parameters."
+    },
+    {
+      "func": "regru2.service_get_folders",
+      "tool": "regru_service_get_folders",
+      "toolset": "regru_folders",
+      "access": "read",
+      "confirm": false,
+      "summary": "List folders associated with a domain or service."
+    },
+    {
+      "func": "regru2.service_get_prices",
+      "tool": "regru_service_get_prices",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get hosting, SSL certificate and add-on service prices."
+    },
+    {
+      "func": "regru2.service_get_servtype_details",
+      "tool": "regru_service_get_servtype_details",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get available plans and parameters for service types including srv_ssl_certificate and hosting."
+    },
+    {
+      "func": "regru2.service_get_bills",
+      "tool": "regru_service_get_bills",
+      "toolset": "regru_billing",
+      "access": "read",
+      "confirm": false,
+      "summary": "List invoices associated with a service or domain."
+    },
+    {
+      "func": "regru2.service_get_dedicated_server_list",
+      "tool": "regru_service_get_dedicated_server_list",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "List dedicated server configurations available to order."
+    },
+    {
+      "func": "regru2.service_get_depreciated_period",
+      "tool": "regru_service_get_depreciated_period",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get remaining paid billing periods before service expiration."
+    },
+    {
+      "func": "regru2.service_update",
+      "tool": "regru_service_update",
+      "toolset": "regru_hosting",
+      "access": "write",
+      "confirm": false,
+      "summary": "Update hosting or web forwarding service parameters (requires Touch ID)."
+    },
+    {
+      "func": "regru2.service_suspend",
+      "tool": "regru_service_suspend",
+      "toolset": "regru_hosting",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Suspend hosting service or domain delegation (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.service_resume",
+      "tool": "regru_service_resume",
+      "toolset": "regru_hosting",
+      "access": "write",
+      "confirm": false,
+      "summary": "Resume suspended hosting service or domain delegation (requires Touch ID)."
+    },
+    {
+      "func": "regru2.service_resend_mail",
+      "tool": "regru_service_resend_mail",
+      "toolset": "regru_hosting",
+      "access": "write",
+      "confirm": false,
+      "summary": "Resend SSL certificate or hosting confirmation email (requires Touch ID)."
+    },
+    {
+      "func": "regru2.hosting_nop",
+      "tool": "regru_hosting_nop",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Verify REG.API v2 hosting API connectivity."
+    },
+    {
+      "func": "regru2.hosting_get_jelastic_refill_url",
+      "tool": "regru_hosting_get_jelastic_refill_url",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get reseller Jelastic refill callback URL."
+    },
+    {
+      "func": "regru2.hosting_set_jelastic_refill_url",
+      "tool": "regru_hosting_set_jelastic_refill_url",
+      "toolset": "regru_hosting",
+      "access": "write",
+      "confirm": false,
+      "summary": "Set reseller Jelastic refill callback URL (requires Touch ID)."
+    },
+    {
+      "func": "regru2.hosting_get_parallelswpb_constructor_url",
+      "tool": "regru_hosting_get_parallelswpb_constructor_url",
+      "toolset": "regru_hosting",
+      "access": "read",
+      "confirm": false,
+      "summary": "Get Parallels Web Presence Builder constructor URL for a hosting service."
+    },
+    {
+      "func": "regru2.folder_create",
+      "tool": "regru_folder_create",
+      "toolset": "regru_folders",
+      "access": "write",
+      "confirm": false,
+      "summary": "Create a cabinet folder for domains and services (requires Touch ID)."
+    },
+    {
+      "func": "regru2.folder_remove",
+      "tool": "regru_folder_remove",
+      "toolset": "regru_folders",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Delete an existing cabinet folder (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.folder_rename",
+      "tool": "regru_folder_rename",
+      "toolset": "regru_folders",
+      "access": "write",
+      "confirm": false,
+      "summary": "Rename an existing cabinet folder (requires Touch ID)."
+    },
+    {
+      "func": "regru2.folder_get_services",
+      "tool": "regru_folder_get_services",
+      "toolset": "regru_folders",
+      "access": "read",
+      "confirm": false,
+      "summary": "List domains and services linked to a cabinet folder."
+    },
+    {
+      "func": "regru2.folder_add_services",
+      "tool": "regru_folder_add_services",
+      "toolset": "regru_folders",
+      "access": "write",
+      "confirm": false,
+      "summary": "Add domains or services to a cabinet folder (requires Touch ID)."
+    },
+    {
+      "func": "regru2.folder_remove_services",
+      "tool": "regru_folder_remove_services",
+      "toolset": "regru_folders",
+      "access": "write",
+      "confirm": false,
+      "summary": "Remove domains or services from a cabinet folder (requires Touch ID)."
+    },
+    {
+      "func": "regru2.folder_replace_services",
+      "tool": "regru_folder_replace_services",
+      "toolset": "regru_folders",
+      "access": "destructive",
+      "confirm": true,
+      "summary": "Replace the full service list of a cabinet folder (requires confirm and Touch ID)."
+    },
+    {
+      "func": "regru2.folder_move_services",
+      "tool": "regru_folder_move_services",
+      "toolset": "regru_folders",
+      "access": "write",
+      "confirm": false,
+      "summary": "Move domains or services between cabinet folders (requires Touch ID)."
     }
   ]
 }

@@ -266,6 +266,18 @@ fn coerce_param(
                 "argument `{name}` for `{tool_name}` must be an array of strings"
             ))),
         },
+        ParamKind::IntegerArray => match value {
+            Value::Array(items) => {
+                let mut out = Vec::with_capacity(items.len());
+                for item in items {
+                    out.push(coerce_param(name, ParamKind::Integer, item, tool_name)?);
+                }
+                Ok(Value::Array(out))
+            }
+            _ => Err(ToolError::new(format!(
+                "argument `{name}` for `{tool_name}` must be an array of integers"
+            ))),
+        },
         ParamKind::StringOrInteger => match value {
             Value::String(_) => Ok(value),
             Value::Number(n) if n.is_i64() || n.is_u64() => Ok(Value::Number(n)),
@@ -277,6 +289,12 @@ fn coerce_param(
             Value::Object(_) => Ok(value),
             _ => Err(ToolError::new(format!(
                 "argument `{name}` for `{tool_name}` must be an object"
+            ))),
+        },
+        ParamKind::ObjectArray => match value {
+            Value::Array(items) if items.iter().all(Value::is_object) => Ok(Value::Array(items)),
+            _ => Err(ToolError::new(format!(
+                "argument `{name}` for `{tool_name}` must be an array of objects"
             ))),
         },
     }

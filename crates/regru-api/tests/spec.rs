@@ -8,14 +8,21 @@ fn all_operations_have_valid_toolsets_and_destructive_confirm() {
     let ops = operations();
     assert_eq!(
         ops.len(),
-        53,
-        "expected 32 CloudVPS + 21 REG.API v2 operations"
+        89,
+        "expected 32 CloudVPS + 57 REG.API v2 operations"
     );
 
     let cloudvps_count = ops.iter().filter(|op| op.api == Api::CloudVps).count();
     let regru2_count = ops.iter().filter(|op| op.api == Api::RegRu2).count();
     assert_eq!(cloudvps_count, 32);
-    assert_eq!(regru2_count, 21);
+    assert_eq!(regru2_count, 57);
+
+    let opt_in: Vec<&str> = toolsets()
+        .iter()
+        .filter(|t| !t.default)
+        .map(|t| t.slug)
+        .collect();
+    assert_eq!(opt_in, vec!["regru_domain_orders", "regru_billing_pay"]);
 
     for op in ops {
         assert!(

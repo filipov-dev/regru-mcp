@@ -96,8 +96,10 @@ pub enum ParamKind {
     Integer,
     Boolean,
     StringArray,
+    IntegerArray,
     StringOrInteger,
     Object,
+    ObjectArray,
 }
 
 /// Параметр операции.
@@ -116,6 +118,7 @@ pub struct ParamDef {
 pub struct ToolsetDef {
     pub slug: &'static str,
     pub description: &'static str,
+    pub default: bool,
 }
 
 /// Операция снимка, превращённая в MCP-инструмент.

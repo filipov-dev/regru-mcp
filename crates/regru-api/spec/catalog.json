@@ -1321,6 +1321,1168 @@
       "path": "/bill/get_not_payed",
       "description": "List unpaid invoices in the main REG.RU cabinet.",
       "params": []
+    },
+    {
+      "name": "regru2.domain_create",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/create",
+      "description": "Register a new domain name via REG.API v2 (financial charge).",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name to register, e.g. example.ru."
+        },
+        {
+          "name": "period",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Registration period in years (zone default if omitted)."
+        },
+        {
+          "name": "contacts",
+          "location": "body",
+          "type": "object",
+          "required": true,
+          "description": "Registrant contact fields (o_*, a_*, t_*, b_*, private_person_flag) matching zone rules."
+        },
+        {
+          "name": "nss",
+          "location": "body",
+          "type": "object",
+          "required": false,
+          "description": "Optional name servers object (ns0, ns1, optional ns0ip, ns1ip, ns2, ns3)."
+        },
+        {
+          "name": "enduser_ip",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional end-user IP address if required by the zone."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional folder name to attach the registered domain to."
+        },
+        {
+          "name": "point_of_sale",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional point-of-sale identifier."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to allow creating an unpaid order if balance is insufficient, 0 to fail immediately."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_transfer",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/transfer",
+      "description": "Initiate a domain transfer from another registrar to REG.RU (financial charge).",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name to transfer to REG.RU."
+        },
+        {
+          "name": "authinfo",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "EPP/transfer authorization key (required for gTLDs such as .com/.net/.org)."
+        },
+        {
+          "name": "period",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Optional renewal/transfer period in years."
+        },
+        {
+          "name": "contacts",
+          "location": "body",
+          "type": "object",
+          "required": false,
+          "description": "Optional registrant contacts object."
+        },
+        {
+          "name": "nss",
+          "location": "body",
+          "type": "object",
+          "required": false,
+          "description": "Optional name servers object (ns0, ns1, ...)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional folder name to attach the transferred domain to."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to create an unpaid invoice if balance is insufficient, 0 to fail immediately."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_create",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/create",
+      "description": "Order a new REG.RU service (hosting, SSL certificate, VPS, etc.) via REG.API v2.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Primary domain name or hostname for the new service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Service type code, e.g. srv_hosting_ispmgr, srv_hosting_plesk, srv_ssl_certificate, srv_vps."
+        },
+        {
+          "name": "subtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Tariff plan or SSL certificate subtype code."
+        },
+        {
+          "name": "period",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Initial billing term (months or years depending on servtype)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional folder name to attach the new service to."
+        },
+        {
+          "name": "contype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional hosting contact profile type (e.g. hosting_org or hosting_pp)."
+        },
+        {
+          "name": "email",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional service owner contact email."
+        },
+        {
+          "name": "country",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional two-letter country code."
+        },
+        {
+          "name": "csr_string",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional PEM CSR string when ordering an SSL certificate."
+        },
+        {
+          "name": "approver_email",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional DCV approver email when ordering an SSL certificate."
+        },
+        {
+          "name": "server_type",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional web server type (e.g. apachessl, nginx) for SSL orders."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to create an unpaid invoice if balance is insufficient, 0 to fail immediately."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_renew",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/renew",
+      "description": "Renew a domain (domain/renew) or service via POST /service/renew (financial charge).",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID to renew (pass service_id or dname)."
+        },
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name to renew (pass dname or service_id)."
+        },
+        {
+          "name": "period",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Renewal period (years for domains, billing terms for other services)."
+        },
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Optional billing currency."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to allow creating an unpaid invoice if balance is insufficient."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_upgrade",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/upgrade",
+      "description": "Upgrade a hosting/VPS tariff plan via POST /service/upgrade (financial charge).",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Primary domain name of the service (pass domain_name or service_id)."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Service type, e.g. srv_hosting_ispmgr, srv_vps, srv_disk_space."
+        },
+        {
+          "name": "subtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Target tariff plan code."
+        },
+        {
+          "name": "period",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Optional billing term count."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to create an unpaid invoice if balance is insufficient."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_refill",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/refill",
+      "description": "Transfer funds from REG.RU account balance to a Jelastic service via POST /service/refill.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Numeric Jelastic service ID."
+        },
+        {
+          "name": "amount",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Transfer amount in the specified currency."
+        },
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Currency code (RUR, USD, EUR, UAH)."
+        },
+        {
+          "name": "ok_if_no_money",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to create an unpaid invoice if balance is insufficient."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_delete",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/delete",
+      "description": "Permanently delete/cancel an active service (service/remove) via POST /service/delete.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name/dname)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name associated with the service."
+        },
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Alternative domain name field for REG.API v2."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Service type code (required when identifying a non-domain service by domain_name)."
+        }
+      ]
+    },
+    {
+      "name": "regru2.bill_change_pay_type",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/bill/change_pay_type",
+      "description": "Pay or change payment method for invoice(s) (bill/pay) via POST /bill/change_pay_type.",
+      "params": [
+        {
+          "name": "bills",
+          "location": "body",
+          "type": "integer_array",
+          "required": true,
+          "description": "List of numeric invoice IDs to pay or update."
+        },
+        {
+          "name": "pay_type",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["prepay", "WM", "yamoney", "ymbill", "bank"],
+          "description": "Payment method (prepay deducts funds immediately from main REG.RU balance)."
+        },
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Invoice payment currency."
+        },
+        {
+          "name": "wmid",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional WebMoney WMID when pay_type is WM."
+        }
+      ]
+    },
+    {
+      "name": "regru2.bill_delete",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/bill/delete",
+      "description": "Delete unpaid invoice(s) via POST /bill/delete.",
+      "params": [
+        {
+          "name": "bills",
+          "location": "body",
+          "type": "integer_array",
+          "required": true,
+          "description": "List of numeric unpaid invoice IDs to delete."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_get_suggest",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/get_suggest",
+      "description": "Get domain name suggestions and availability for seed keyword(s).",
+      "params": [
+        {
+          "name": "word",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Primary keyword for domain suggestions."
+        },
+        {
+          "name": "additional_word",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional secondary keyword."
+        },
+        {
+          "name": "tlds",
+          "location": "body",
+          "type": "string_array",
+          "required": false,
+          "description": "Optional list of target TLDs, e.g. [\"ru\", \"com\"]."
+        },
+        {
+          "name": "category",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional thematic category name."
+        },
+        {
+          "name": "use_hyphen",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to include hyphenated suggestions."
+        },
+        {
+          "name": "use_plural",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to include plural forms."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_get_docs_upload_uri",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/get_docs_upload_uri",
+      "description": "Get document verification upload link for .RU/.SU/.РФ domains.",
+      "params": [
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        }
+      ]
+    },
+    {
+      "name": "regru2.domain_update_contacts",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/update_contacts",
+      "description": "Update registrant/admin/tech/billing contacts for a domain name.",
+      "params": [
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name whose contacts will be updated."
+        },
+        {
+          "name": "contacts",
+          "location": "body",
+          "type": "object",
+          "required": true,
+          "description": "Contact fields map (o_*, a_*, t_*, b_*, optional private_person_flag) matching zone rules."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "dname" }],
+        "contacts": "contacts"
+      }
+    },
+    {
+      "name": "regru2.domain_update_private_person_flag",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/domain/update_private_person_flag",
+      "description": "Enable or disable WHOIS Private Person flag for a domain.",
+      "params": [
+        {
+          "name": "dname",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name."
+        },
+        {
+          "name": "private_person_flag",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "enum": [0, 1],
+          "description": "1 to hide contact details in WHOIS, 0 to expose them."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "dname" }],
+        "private_person_flag": "private_person_flag"
+      }
+    },
+    {
+      "name": "regru2.service_get_details",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_details",
+      "description": "Get detailed service settings (contacts, hosting/SSL details) for a list of services.",
+      "params": [
+        {
+          "name": "services",
+          "location": "body",
+          "type": "object_array",
+          "required": true,
+          "description": "List of service descriptors ({dname} or {service_id})."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_get_folders",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_folders",
+      "description": "List folders associated with a service.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Primary domain name of the service."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_get_prices",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_prices",
+      "description": "Get registration and renewal pricing for hosting, SSL and add-on services.",
+      "params": [
+        {
+          "name": "currency",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "enum": ["RUR", "USD", "EUR", "UAH"],
+          "description": "Optional pricing currency."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_get_servtype_details",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_servtype_details",
+      "description": "Get available tariff plans and parameters for service types (e.g. srv_ssl_certificate, srv_hosting_ispmgr).",
+      "params": [
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Comma-separated service type list, e.g. srv_ssl_certificate or srv_vps,srv_hosting_plesk."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_get_bills",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_bills",
+      "description": "List invoices associated with a domain/service.",
+      "params": [
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Domain name of the service."
+        }
+      ],
+      "body_template": {
+        "domains": [{ "dname": "domain_name" }]
+      }
+    },
+    {
+      "name": "regru2.service_get_dedicated_server_list",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_dedicated_server_list",
+      "description": "List dedicated server configurations available for order.",
+      "params": []
+    },
+    {
+      "name": "regru2.service_get_depreciated_period",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/get_depreciated_period",
+      "description": "Get remaining billing terms until service expiration.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name of the service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Service type code, e.g. srv_hosting_ispmgr."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_update",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/update",
+      "description": "Update hosting or add-on service configuration (e.g. web forwarding rules).",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name of the service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Service type code, e.g. srv_webfwd or srv_hosting_ispmgr."
+        },
+        {
+          "name": "subtask",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional subtask action, e.g. addfwd."
+        },
+        {
+          "name": "fwd_type",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional forwarding type when servtype is srv_webfwd."
+        },
+        {
+          "name": "fwdfrom",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional source path when servtype is srv_webfwd."
+        },
+        {
+          "name": "fwdto",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional destination URL when servtype is srv_webfwd."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_suspend",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/suspend",
+      "description": "Suspend service usage (or domain delegation).",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name associated with the service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional service type code."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_resume",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/resume",
+      "description": "Resume suspended service usage (or domain delegation).",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name associated with the service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Optional service type code."
+        }
+      ]
+    },
+    {
+      "name": "regru2.service_resend_mail",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/service/resend_mail",
+      "description": "Resend confirmation or certificate mail for SSL certificates or hosting services.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric service ID (pass service_id or domain_name)."
+        },
+        {
+          "name": "domain_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Domain name of the SSL/hosting service."
+        },
+        {
+          "name": "servtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Service type, e.g. srv_ssl_certificate or srv_hosting_ispmgr."
+        },
+        {
+          "name": "mailtype",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Mail type to resend, e.g. approver_email or certificate_email."
+        }
+      ]
+    },
+    {
+      "name": "regru2.hosting_nop",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/hosting/nop",
+      "description": "Verify access to REG.API v2 hosting endpoints.",
+      "params": []
+    },
+    {
+      "name": "regru2.hosting_get_jelastic_refill_url",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/hosting/get_jelastic_refill_url",
+      "description": "Get configured Jelastic refill callback URL for the reseller account.",
+      "params": []
+    },
+    {
+      "name": "regru2.hosting_set_jelastic_refill_url",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/hosting/set_jelastic_refill_url",
+      "description": "Set Jelastic refill callback URL template.",
+      "params": [
+        {
+          "name": "url",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Callback URL template supporting <service_id> and <email> placeholders."
+        }
+      ]
+    },
+    {
+      "name": "regru2.hosting_get_parallelswpb_constructor_url",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/hosting/get_parallelswpb_constructor_url",
+      "description": "Get Parallels Web Presence Builder constructor URL for a hosting service.",
+      "params": [
+        {
+          "name": "service_id",
+          "location": "body",
+          "type": "integer",
+          "required": true,
+          "description": "Numeric hosting service ID."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_create",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/create",
+      "description": "Create a new folder in the main REG.RU cabinet.",
+      "params": [
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "Name of the folder to create."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_remove",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/remove",
+      "description": "Delete an existing folder from the main REG.RU cabinet.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Folder name (pass folder_name or folder_id)."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_rename",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/rename",
+      "description": "Rename an existing folder in the main REG.RU cabinet.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Current folder name (pass folder_name or folder_id)."
+        },
+        {
+          "name": "new_folder_name",
+          "location": "body",
+          "type": "string",
+          "required": true,
+          "description": "New folder name."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_get_services",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/get_services",
+      "description": "List domains and services linked to a folder.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Folder name (pass folder_name or folder_id)."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_add_services",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/add_services",
+      "description": "Attach domains or services to a folder.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Folder name (pass folder_name or folder_id)."
+        },
+        {
+          "name": "services",
+          "location": "body",
+          "type": "object_array",
+          "required": true,
+          "description": "List of service descriptors ({domain_name} or {service_id})."
+        },
+        {
+          "name": "return_folder_contents",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to return updated folder contents."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_remove_services",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/remove_services",
+      "description": "Detach domains or services from a folder.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Folder name (pass folder_name or folder_id)."
+        },
+        {
+          "name": "services",
+          "location": "body",
+          "type": "object_array",
+          "required": true,
+          "description": "List of service descriptors ({domain_name} or {service_id})."
+        },
+        {
+          "name": "return_folder_contents",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to return updated folder contents."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_replace_services",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/replace_services",
+      "description": "Replace all services linked to a folder with a new set of services.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Numeric folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Folder name (pass folder_name or folder_id)."
+        },
+        {
+          "name": "services",
+          "location": "body",
+          "type": "object_array",
+          "required": true,
+          "description": "Replacement list of service descriptors ({domain_name} or {service_id})."
+        },
+        {
+          "name": "return_folder_contents",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to return updated folder contents."
+        }
+      ]
+    },
+    {
+      "name": "regru2.folder_move_services",
+      "api": "regru2",
+      "method": "POST",
+      "path": "/folder/move_services",
+      "description": "Move domains or services from one folder to another.",
+      "params": [
+        {
+          "name": "folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Source folder ID (pass folder_id or folder_name)."
+        },
+        {
+          "name": "folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Source folder name (pass folder_name or folder_id)."
+        },
+        {
+          "name": "new_folder_id",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "description": "Destination folder ID (pass new_folder_id or new_folder_name)."
+        },
+        {
+          "name": "new_folder_name",
+          "location": "body",
+          "type": "string",
+          "required": false,
+          "description": "Destination folder name (pass new_folder_name or new_folder_id)."
+        },
+        {
+          "name": "services",
+          "location": "body",
+          "type": "object_array",
+          "required": true,
+          "description": "List of service descriptors ({domain_name} or {service_id})."
+        },
+        {
+          "name": "return_folder_contents",
+          "location": "body",
+          "type": "integer",
+          "required": false,
+          "enum": [0, 1],
+          "description": "1 to return updated destination folder contents."
+        }
+      ]
     }
   ]
 }

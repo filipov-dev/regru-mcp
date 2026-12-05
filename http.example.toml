@@ -1,0 +1,28 @@
+# Example HTTP server configuration for compose.yaml / `regru-mcp serve --http-config`.
+#
+#   cp http.example.toml http.toml
+#
+# See docs/http.md for all fields. Must be readable by container uid 10001; contains no REG.RU secrets.
+
+# Inside container bind all interfaces; compose.yaml publishes loopback 127.0.0.1 only.
+listen = "0.0.0.0:8769"
+# Container/service name for internal callers; add your TLS reverse proxy Host if forwarded.
+allowed_hosts = ["regru-mcp"]
+# Secret file mounted inside container with mode 0600 or 0400 (instead of host profile/keychain).
+credentials_file = "/run/secrets/regru-credentials"
+
+# Maximum access level any client token may request: read, write or destructive.
+# Note: api.reg.ru write/destructive operations stay fail-closed blocked in HTTP mode (no Touch ID).
+access = "read"
+# toolsets = ["cloudvps_compute", "cloudvps_network", "regru_domains", "regru_dns"]
+# allow_path = ["/data"]
+# log_level = "info"
+
+# One section per MCP client. Generate a 32+ char token and its SHA-256 hash:
+#   TOKEN=$(openssl rand -hex 32)
+#   printf %s "$TOKEN" | sha256sum
+[[tokens]]
+name = "reader"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+# access = "write"
+# toolsets = ["cloudvps_compute"]

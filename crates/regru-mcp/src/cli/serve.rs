@@ -1,10 +1,10 @@
 //! `regru-mcp serve` — запуск MCP-сервера через stdio.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::{Context, anyhow};
+use anyhow::{Context, anyhow, bail};
 use clap::Args;
 use mcp_kit::ProfileConfig;
 use mcp_kit::approval::{self, ApprovalState, ApprovalStore};
@@ -20,7 +20,10 @@ use tracing_subscriber::EnvFilter;
 
 use crate::cli::jq_worker;
 use crate::clients::EXE_STEM;
-use crate::profiles::{DEFAULT_PROFILE, Profile, ProfileRepo};
+use crate::profiles::{DEFAULT_PROFILE, PROFILE_ENV, Profile, ProfileRepo};
+
+mod credentials_file;
+mod http_server;
 
 pub const LOG_ENV: &str = "REGRU_MCP_LOG";
 pub const DEFAULT_LOG_LEVEL: &str = "warn";
@@ -31,14 +34,31 @@ The server reads CloudVPS and/or REG.API v2 credentials from the system credenti
 (`regru-mcp auth login` or `regru-mcp connect`) and settings from profiles.toml (`regru-mcp ui`).\n\n\
 On macOS, any write or destructive operation on api.reg.ru/api/regru2 always prompts for Touch ID \
 or the macOS user password outside the agent before sending the HTTP request. On platforms \
-without device owner confirmation, REG.API v2 mutations are blocked (fail-closed).")]
+without device owner confirmation, REG.API v2 mutations are blocked (fail-closed).\n\n\
+HTTP mode (--http-config <FILE>): serves stateless Streamable HTTP at POST /mcp and GET /health \
+(default listen 127.0.0.1:8769) using Bearer SHA-256 client tokens (`[[tokens]]`) and credentials \
+from `profile` or a container secret `credentials_file` (mode 0600/0400). Interactive owner \
+confirmation is unavailable in HTTP mode, so all api.reg.ru/api/regru2 mutations remain \
+fail-closed blocked.")]
 pub struct ServeArgs {
     /// Profile with the credentials and settings of the server [default: default].
-    #[arg(long)]
+    #[arg(long, env = PROFILE_ENV)]
     pub profile: Option<String>,
+    /// Serve MCP over stateless Streamable HTTP instead of stdio using this TOML config file.
+    #[arg(long, value_name = "FILE")]
+    pub http_config: Option<PathBuf>,
 }
 
 pub async fn run(args: ServeArgs) -> anyhow::Result<()> {
+    if let Some(path) = &args.http_config {
+        if args.profile.is_some() {
+            bail!(
+                "--http-config cannot be used with --profile or {PROFILE_ENV}: name the \
+                 profile in the HTTP config file (`profile = \"<name>\"`)"
+            );
+        }
+        return http_server::run_from_file(path).await;
+    }
     let profile = args.profile.as_deref().unwrap_or(DEFAULT_PROFILE);
     let setup = Setup::start(profile, Caller::Agent)?;
     tracing::info!(

@@ -1,0 +1,29 @@
+# Example Compose stack for regru-mcp in HTTP mode (docs/http.md).
+#
+#   docker compose up --build -d
+#   curl http://127.0.0.1:8769/health
+#
+# Required beside this file:
+#   http.toml                  — copy http.example.toml and replace sha256 with your client token hash
+#   secrets/credentials.toml   — container credentials secret, owned by uid 10001, mode 0600 or 0400:
+#                                  sudo chown 10001 secrets/credentials.toml
+#                                  chmod 600 secrets/credentials.toml
+services:
+  regru-mcp:
+    build: .
+    image: regru-mcp:local
+    ports:
+      # Bind loopback only on host; place TLS reverse proxy in front for remote access.
+      - "127.0.0.1:8769:8769"
+    volumes:
+      - ./http.toml:/etc/regru-mcp/http.toml:ro
+    secrets:
+      - regru-credentials
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+secrets:
+  regru-credentials:
+    file: ./secrets/credentials.toml

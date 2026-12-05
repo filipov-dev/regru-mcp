@@ -22,7 +22,7 @@ pub fn available_toolsets() -> Vec<Toolset> {
                 .iter()
                 .filter(|op| op.toolset == toolset.slug)
                 .count(),
-            default: true,
+            default: toolset.default,
         })
         .collect()
 }

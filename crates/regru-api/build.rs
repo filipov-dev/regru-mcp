@@ -166,8 +166,10 @@ fn validate_catalog(catalog: &serde_json::Value) {
                             | "integer"
                             | "boolean"
                             | "string_array"
+                            | "integer_array"
                             | "string_or_integer"
                             | "object"
+                            | "object_array"
                     )
                 )
             {
@@ -233,6 +235,11 @@ fn validate_overlay(overlay: &serde_json::Value, catalog: &serde_json::Value) {
         let desc = str_field(toolset, OVERLAY_PATH, "description");
         if desc.trim().is_empty() {
             panic!("{OVERLAY_PATH}: набор {slug}: пустое description");
+        }
+        if let Some(default) = toolset.get("default")
+            && !default.is_boolean()
+        {
+            panic!("{OVERLAY_PATH}: набор {slug}: поле default должно быть булевым");
         }
         slugs.push(slug);
     }
@@ -323,6 +330,11 @@ fn input_schema(func: &serde_json::Value, confirm: bool) -> String {
                 "items": {"type": "string"},
                 "description": description
             }),
+            Some("integer_array") => serde_json::json!({
+                "type": "array",
+                "items": {"type": "integer"},
+                "description": description
+            }),
             Some("string_or_integer") => serde_json::json!({
                 "oneOf": [{"type": "string"}, {"type": "integer"}],
                 "description": description
@@ -330,6 +342,11 @@ fn input_schema(func: &serde_json::Value, confirm: bool) -> String {
             Some("object") => serde_json::json!({
                 "type": "object",
                 "additionalProperties": true,
+                "description": description
+            }),
+            Some("object_array") => serde_json::json!({
+                "type": "array",
+                "items": {"type": "object", "additionalProperties": true},
                 "description": description
             }),
             _ => serde_json::json!({"type": "string", "description": description}),
@@ -393,8 +410,9 @@ fn operations_rs(catalog: &serde_json::Value, overlay: &serde_json::Value) -> St
     for ts in toolsets {
         let slug = str_field(ts, OVERLAY_PATH, "slug");
         let desc = str_field(ts, OVERLAY_PATH, "description");
+        let default = ts.get("default").and_then(|v| v.as_bool()).unwrap_or(true);
         out.push_str(&format!(
-            "    ToolsetDef {{ slug: {slug:?}, description: {desc:?} }},\n"
+            "    ToolsetDef {{ slug: {slug:?}, description: {desc:?}, default: {default} }},\n"
         ));
     }
     out.push_str("];\n\n");
@@ -467,8 +485,10 @@ fn operations_rs(catalog: &serde_json::Value, overlay: &serde_json::Value) -> St
                 Some("integer") => "ParamKind::Integer",
                 Some("boolean") => "ParamKind::Boolean",
                 Some("string_array") => "ParamKind::StringArray",
+                Some("integer_array") => "ParamKind::IntegerArray",
                 Some("string_or_integer") => "ParamKind::StringOrInteger",
                 Some("object") => "ParamKind::Object",
+                Some("object_array") => "ParamKind::ObjectArray",
                 _ => "ParamKind::String",
             };
             let preq = param

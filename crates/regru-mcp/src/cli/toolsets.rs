@@ -14,16 +14,19 @@ fn render(toolsets: &[Toolset]) -> String {
         .max()
         .unwrap_or(0)
         .max("TOOLSET".len());
-    let mut out = format!("{:<width$}  TOOLS  DESCRIPTION\n", "TOOLSET");
+    let mut out = format!("{:<width$}  TOOLS  DEFAULT  DESCRIPTION\n", "TOOLSET");
     for t in toolsets {
+        let default = if t.default { "yes" } else { "no" };
         out.push_str(&format!(
-            "{:<width$}  {:>5}  {}\n",
-            t.slug, t.operations, t.description
+            "{:<width$}  {:>5}  {:<7}  {}\n",
+            t.slug, t.operations, default, t.description
         ));
     }
     out.push_str(&format!(
-        "\nChoose the toolsets of a profile in `{EXE_STEM} ui`; without a choice all toolsets are \
-         enabled. Tools above the allowed access level stay hidden regardless of toolsets.\n"
+        "\nChoose the toolsets of a profile in `{EXE_STEM} ui`; without a choice all \
+         default-enabled toolsets are active. Opt-in toolsets (`DEFAULT = no`) must be selected \
+         explicitly (or enabled via `*`). Tools above the allowed access level stay hidden \
+         regardless of toolsets.\n"
     ));
     out
 }
